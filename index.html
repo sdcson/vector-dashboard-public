@@ -23,33 +23,40 @@ svg{width:100%;height:auto}.tip{color:var(--mut);font-size:13px}
 <p>일본뇌염·말라리아 매개모기, 기후변화 대응 매개체, 어린이 숲 참진드기 감시 결과입니다.</p></div></header>
 <main class="wrap">
 <nav id="tabs"></nav>
+<nav id="sites"></nav>
 <div class="bar"><label>조사년도 <select id="year"></select></label><span class="tip" id="gen"></span></div>
 <section class="grid" id="kpis"></section>
 <section class="card"><h2>월별 채집 개체수</h2><div id="trend"></div></section>
 <section class="card"><h2>종별 구성</h2><div id="species"></div></section>
-<section class="card"><h2>지역별 채집 개체수</h2><div id="regions"></div></section>
+<section class="card"><h2>지점별 월별 채집현황</h2><div id="regions"></div></section>
 <section class="card"><h2>예방수칙</h2>
 <p>모기·진드기에 물리지 않는 것이 가장 중요합니다. 야외활동 시 긴 옷과 기피제를 사용하고, 풀숲·덤불에 앉거나 눕지 마세요. 귀가 후에는 샤워하고 옷을 세탁하며, 몸에 진드기가 붙었는지 확인하세요. 발열·두통 등 증상이 있으면 의료기관을 방문하세요.</p></section>
 </main>
 <footer>본 페이지는 감시사업 집계 결과를 공개한 것으로, 원본 자료와 검사 정보는 포함하지 않습니다. 채집 개체수는 조사지점·방법에 따라 달라질 수 있어 지역 간 단순 비교에는 주의가 필요합니다.</footer>
 <script>
-let DATA,cur='je';
+let DATA,cur='je',site='전체';
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ko-KR');
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;$('gen').textContent='자료 기준일 '+d.generated_at;
  $('tabs').innerHTML=Object.entries(d.datasets).map(([k,v])=>`<button data-k="${k}">${v.label}</button>`).join('');
- document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;initYears();render()});
+ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;site='전체';initYears();render()});
  initYears();render();});
 function rows(){return DATA.datasets[cur].rows}
 function initYears(){const ys=[...new Set(rows().map(r=>r.year))].sort((a,b)=>b-a);
  $('year').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('year').onchange=render;}
 function render(){
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));
- const y=+$('year').value, rs=rows().filter(r=>r.year===y);
+ const y=+$('year').value, all=rows().filter(r=>r.year===y);
+ const siteTot={};all.forEach(r=>siteTot[r.region]=(siteTot[r.region]||0)+r.count);
+ const sites=Object.keys(siteTot).sort((a,b)=>siteTot[b]-siteTot[a]);
+ if(site!=='전체'&&!sites.includes(site))site='전체';
+ $('sites').innerHTML=['전체',...sites].map(n=>`<button data-s="${n}" class="${n===site?'on':''}">${n}</button>`).join('');
+ document.querySelectorAll('#sites button').forEach(b=>b.onclick=()=>{site=b.dataset.s;render()});
+ const rs=site==='전체'?all:all.filter(r=>r.region===site);
  const total=rs.reduce((s,r)=>s+r.count,0);
  const sp={},rg={},mo=Array(13).fill(0);
  rs.forEach(r=>{sp[r.species]=(sp[r.species]||0)+r.count;rg[r.region]=(rg[r.region]||0)+r.count;mo[r.month]+=r.count});
  const topSp=Object.entries(sp).sort((a,b)=>b[1]-a[1])[0]||['-',0];
- $('kpis').innerHTML=[['총 채집 개체수',fmt(total)+'개체'],['조사지역',Object.keys(rg).length+'곳'],
+ $('kpis').innerHTML=[['총 채집 개체수',fmt(total)+'개체'],['조사지점',site==='전체'?sites.length+'곳':site],
   ['확인 종수',Object.keys(sp).length+'종'],['우점종',topSp[0]]]
   .map(([a,b])=>`<div class="card kpi"><span>${a}</span><b>${b}</b></div>`).join('');
  const mx=Math.max(...mo.slice(1),1),pts=mo.slice(1).map((v,i)=>`${40+i*72},${190-v/mx*160}`).join(' ');
@@ -58,7 +65,9 @@ function render(){
  const sm=Math.max(...Object.values(sp),1);
  $('species').innerHTML=Object.entries(sp).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([n,v])=>
   `<div class="row"><span class="nm">${n}</span><span class="tr"><span class="fl" style="display:block;width:${v/sm*100}%"></span></span><b>${fmt(v)}</b></div>`).join('');
- $('regions').innerHTML='<table><tr><th>지역</th><th>개체수</th><th>구성비</th></tr>'+
-  Object.entries(rg).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<tr><td>${n}</td><td>${fmt(v)}</td><td>${total?(v/total*100).toFixed(1):0}%</td></tr>`).join('')+'</table>';
+ const bySite={};all.forEach(r=>{(bySite[r.region]=bySite[r.region]||Array(13).fill(0))[r.month]+=r.count});
+ $('regions').innerHTML='<div style="overflow-x:auto"><table><tr><th>지점</th>'+Array.from({length:12},(_,i)=>`<th>${i+1}월</th>`).join('')+'<th>합계</th></tr>'+
+  sites.map(n=>{const m=bySite[n],t=m.reduce((a,b)=>a+b,0);
+   return `<tr${n===site?' style="background:#e8f1ed;font-weight:700"':''}><td>${n}</td>`+m.slice(1).map(v=>`<td>${v?fmt(v):'-'}</td>`).join('')+`<td>${fmt(t)}</td></tr>`}).join('')+'</table></div>';
 }
 </script></body></html>
