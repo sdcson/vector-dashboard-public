@@ -1,6 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>강원 감염병 매개체 감시 현황</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--ink:#17352b;--mut:#5c7268;--acc:#0e7a5f;--bg:#f4f8f6;--card:#fff;--line:#dce8e2}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink)}
@@ -17,7 +18,7 @@ h2{font-size:17px;margin:0 0 14px}.row{display:flex;align-items:center;gap:10px;
 .row .tr{flex:1;background:#e8f1ed;border-radius:6px;height:14px}.row .fl{background:var(--acc);height:14px;border-radius:6px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
 td:last-child,th:last-child{text-align:right}footer{color:var(--mut);font-size:13px;padding:24px 16px 40px;max-width:1080px;margin:auto}
-svg{width:100%;height:auto}.tip{color:var(--mut);font-size:13px}
+svg{width:100%;height:auto}#map{height:380px;border-radius:10px;z-index:0}.tip{color:var(--mut);font-size:13px}
 </style></head><body>
 <header><div class="wrap"><h1>강원 감염병 매개체 감시 현황</h1>
 <p>일본뇌염·말라리아 매개모기, 기후변화 대응 매개체, 어린이 숲 참진드기 감시 결과입니다.</p></div></header>
@@ -26,6 +27,7 @@ svg{width:100%;height:auto}.tip{color:var(--mut);font-size:13px}
 <nav id="sites"></nav>
 <div class="bar"><label>조사년도 <select id="year"></select></label><span class="tip" id="gen"></span></div>
 <section class="grid" id="kpis"></section>
+<section class="card"><h2>채집지점 지도</h2><div id="map"></div><p class="tip">핀을 누르면 그 지점 데이터로 바뀝니다. 핀 크기는 해당 연도 채집 개체수에 비례합니다.</p></section>
 <section class="card"><h2>월별 채집 개체수</h2><div id="trend"></div></section>
 <section class="card"><h2>종별 구성</h2><div id="species"></div></section>
 <section class="card"><h2>지점별 월별 채집현황</h2><div id="regions"></div></section>
@@ -33,6 +35,7 @@ svg{width:100%;height:auto}.tip{color:var(--mut);font-size:13px}
 <p>모기·진드기에 물리지 않는 것이 가장 중요합니다. 야외활동 시 긴 옷과 기피제를 사용하고, 풀숲·덤불에 앉거나 눕지 마세요. 귀가 후에는 샤워하고 옷을 세탁하며, 몸에 진드기가 붙었는지 확인하세요. 발열·두통 등 증상이 있으면 의료기관을 방문하세요.</p></section>
 </main>
 <footer>본 페이지는 감시사업 집계 결과를 공개한 것으로, 원본 자료와 검사 정보는 포함하지 않습니다. 채집 개체수는 조사지점·방법에 따라 달라질 수 있어 지역 간 단순 비교에는 주의가 필요합니다.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 let DATA,cur='je',site='전체';
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ko-KR');
@@ -40,6 +43,24 @@ fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;$('gen').textContent='자�
  $('tabs').innerHTML=Object.entries(d.datasets).map(([k,v])=>`<button data-k="${k}">${v.label}</button>`).join('');
  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;site='전체';initYears();render()});
  initYears();render();});
+const COORDS={"강릉시 산대월리":[37.7518,128.8762],"횡성군 하대리":[37.4912,127.9845],"춘천시 산천리":[37.9250,127.7410],"춘천시 유포리":[37.9900,127.7000],
+"춘천시 중앙동":[37.8813,127.7298],"춘천시 지내리":[37.9250,127.7410],"철원군 대마리":[38.2543,127.2145],"철원군 학사리":[38.2520,127.4415],
+"화천군":[38.1060,127.7035],"양구군":[38.1055,127.9880],"인제군":[38.0645,128.1611],"고성군":[38.3795,128.4680],
+"춘천시보건소":[37.8813,127.7298],"퇴계동주민센터":[37.8615,127.7295],"삼천동":[37.8700,127.7000],"종가오리":[37.9300,127.7200],
+"주택":[37.8800,127.7300],"백로서식지":[37.9000,127.7500],"마성산업":[37.9100,127.7600],"철원군":[38.1466,127.3133],
+"홍천":[37.6970,127.8886],"정선":[37.3801,128.6608],"춘천":[37.8813,127.7298],"인제":[38.0694,128.1701],
+"속초":[38.2070,128.5918],"양양":[38.0754,128.6189],"남산":[37.7170,127.6400],"삼마치":[37.6480,127.9150]};
+let map,layer;
+function drawMap(sites,siteTot){
+ if(!map){map=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);}
+ if(layer)layer.remove();layer=L.layerGroup().addTo(map);
+ const mx=Math.max(...sites.map(n=>siteTot[n]),1),pts=[];
+ sites.forEach(n=>{const c=COORDS[n];if(!c)return;pts.push(c);
+  const sel=site==='전체'||site===n;
+  L.circleMarker(c,{radius:8+18*Math.sqrt(siteTot[n]/mx),color:sel?'#0e7a5f':'#9db8ad',fillColor:sel?'#0e7a5f':'#cfe0d8',fillOpacity:sel?.75:.35,weight:2})
+   .bindTooltip(`${n}<br>${fmt(siteTot[n])}개체`).on('click',()=>{site=n;render()}).addTo(layer);});
+ if(pts.length)map.fitBounds(pts,{padding:[30,30]});
+}
 function rows(){return DATA.datasets[cur].rows}
 function initYears(){const ys=[...new Set(rows().map(r=>r.year))].sort((a,b)=>b-a);
  $('year').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('year').onchange=render;}
@@ -51,7 +72,7 @@ function render(){
  if(site!=='전체'&&!sites.includes(site))site='전체';
  $('sites').innerHTML=['전체',...sites].map(n=>`<button data-s="${n}" class="${n===site?'on':''}">${n}</button>`).join('');
  document.querySelectorAll('#sites button').forEach(b=>b.onclick=()=>{site=b.dataset.s;render()});
- const rs=site==='전체'?all:all.filter(r=>r.region===site);
+ const rs=site==='전체'?all:all.filter(r=>r.region===site);drawMap(sites,siteTot);
  const total=rs.reduce((s,r)=>s+r.count,0);
  const sp={},rg={},mo=Array(13).fill(0);
  rs.forEach(r=>{sp[r.species]=(sp[r.species]||0)+r.count;rg[r.region]=(rg[r.region]||0)+r.count;mo[r.month]+=r.count});
