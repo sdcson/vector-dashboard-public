@@ -59,7 +59,7 @@ function drawMap(sites,siteTot){
  if(!map){map=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);}
  if(layer)layer.remove();layer=L.layerGroup().addTo(map);
  const mx=Math.max(...sites.map(n=>siteTot[n]),1),pts=[];
- sites.forEach(n=>{const c=COORDS[n];if(!c)return;pts.push(c);
+ const DC=(DATA.datasets[cur].coords||{});sites.forEach(n=>{const c=DC[n]||COORDS[n];if(!c)return;pts.push(c);
   const sel=site==='전체'||site===n;
   L.circleMarker(c,{radius:8+18*Math.sqrt(siteTot[n]/mx),color:sel?'#0e7a5f':'#9db8ad',fillColor:sel?'#0e7a5f':'#cfe0d8',fillOpacity:sel?.75:.35,weight:2})
    .bindTooltip(`${n}<br>${fmt(siteTot[n])}개체`).on('click',()=>{site=n;render()}).addTo(layer);});
@@ -91,8 +91,9 @@ function render(){
  $('species').innerHTML=Object.entries(sp).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([n,v])=>
   `<div class="row"><span class="nm">${n}</span><span class="tr"><span class="fl" style="display:block;width:${v/sm*100}%"></span></span><b>${fmt(v)}</b></div>`).join('');
  const bySite={};all.forEach(r=>{(bySite[r.region]=bySite[r.region]||Array(13).fill(0))[r.month]+=r.count});
- $('regions').innerHTML='<div style="overflow-x:auto"><table><tr><th>지점</th>'+Array.from({length:12},(_,i)=>`<th>${i+1}월</th>`).join('')+'<th>합계</th></tr>'+
+ const hasAnnual=all.some(r=>r.month===0);
+ $('regions').innerHTML='<div style="overflow-x:auto"><table><tr><th>지점</th>'+Array.from({length:12},(_,i)=>`<th>${i+1}월</th>`).join('')+(hasAnnual?'<th>연간합계</th>':'')+'<th>합계</th></tr>'+
   sites.map(n=>{const m=bySite[n],t=m.reduce((a,b)=>a+b,0);
-   return `<tr${n===site?' style="background:#e8f1ed;font-weight:700"':''}><td>${n}</td>`+m.slice(1).map(v=>`<td>${v?fmt(v):'-'}</td>`).join('')+`<td>${fmt(t)}</td></tr>`}).join('')+'</table></div>';
+   return `<tr${n===site?' style="background:#e8f1ed;font-weight:700"':''}><td>${n}</td>`+m.slice(1).map(v=>`<td>${v?fmt(v):'-'}</td>`).join('')+(hasAnnual?`<td>${m[0]?fmt(m[0]):'-'}</td>`:'')+`<td>${fmt(t)}</td></tr>`}).join('')+'</table></div>'+(hasAnnual?'<p class="tip">연간합계는 월별 자료가 없는 해의 합계로, 월별 추세 그래프에는 포함되지 않습니다.</p>':'');
 }
 </script></body></html>
