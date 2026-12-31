@@ -1,99 +1,1656 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="강원특별자치도 일본뇌염·말라리아 매개모기, 기후변화 대응 매개체, 털진드기, 어린이 숲 참진드기 감시 집계 현황을 공개합니다.">
 <title>강원 감염병 매개체 감시 현황</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--ink:#17352b;--mut:#5c7268;--acc:#0e7a5f;--bg:#f4f8f6;--card:#fff;--line:#dce8e2}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(135deg,#0b4f3e,#0e7a5f);color:#fff;padding:36px 20px 28px}
-.wrap{max-width:1080px;margin:auto;padding:0 16px}h1{margin:0 0 8px;font-size:28px}header p{margin:0;opacity:.88}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}nav button{border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:999px;cursor:pointer;font-size:14px}
-nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.bar{display:flex;gap:10px;align-items:center;margin-bottom:16px}select{padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
-.kpi b{font-size:26px;display:block}.kpi span{color:var(--mut);font-size:13px}
-h2{font-size:17px;margin:0 0 14px}.row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
-.row .nm{width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic}
-.row .tr{flex:1;background:#e8f1ed;border-radius:6px;height:14px}.row .fl{background:var(--acc);height:14px;border-radius:6px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
-td:last-child,th:last-child{text-align:right}footer{color:var(--mut);font-size:13px;padding:24px 16px 40px;max-width:1080px;margin:auto}
-#trend svg{width:100%;height:auto}#map{height:380px;border-radius:10px;z-index:0}#map svg{width:auto;height:auto}.tip{color:var(--mut);font-size:13px}
-</style></head><body>
-<header><div class="wrap"><h1>강원 감염병 매개체 감시 현황</h1>
-<p>일본뇌염·말라리아 매개모기, 기후변화 대응 매개체, 어린이 숲 참진드기 감시 결과입니다.</p></div></header>
-<main class="wrap">
-<nav id="tabs"></nav>
-<nav id="sites"></nav>
-<div class="bar"><label>조사년도 <select id="year"></select></label><span class="tip" id="gen"></span></div>
-<section class="grid" id="kpis"></section>
-<section class="card"><h2>채집지점 지도</h2><div id="map"></div><p class="tip">핀을 누르면 그 지점 데이터로 바뀝니다. 핀 크기는 해당 연도 채집 개체수에 비례합니다.</p></section>
-<section class="card"><h2>월별 채집 개체수</h2><div id="trend"></div></section>
-<section class="card"><h2>종별 구성</h2><div id="species"></div></section>
-<section class="card"><h2>지점별 월별 채집현황</h2><div id="regions"></div></section>
-<section class="card"><h2>예방수칙</h2>
-<p>모기·진드기에 물리지 않는 것이 가장 중요합니다. 야외활동 시 긴 옷과 기피제를 사용하고, 풀숲·덤불에 앉거나 눕지 마세요. 귀가 후에는 샤워하고 옷을 세탁하며, 몸에 진드기가 붙었는지 확인하세요. 발열·두통 등 증상이 있으면 의료기관을 방문하세요.</p></section>
+:root{
+  --ink:#122b22;
+  --ink-2:#28453a;
+  --mut:#4a6359;
+  --acc:#0b6e56;
+  --acc-d:#084f3e;
+  --acc-l:#e6f3ee;
+  --acc-xl:#f2f8f5;
+  --tick:#9a4e12;
+  --tick-l:#fdf2e6;
+  --mite:#344a8e;
+  --mite-l:#eef2fc;
+  --bg:#f2f6f4;
+  --card:#ffffff;
+  --line:#d4e2db;
+  --line-s:#c0d3c9;
+  --warn:#8a4b00;
+  --warn-l:#fff6e5;
+  --focus:#d97706;
+  --shadow:0 1px 2px rgba(14,50,38,.05),0 6px 18px rgba(14,50,38,.05);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.55;
+  word-break:keep-all;
+  -webkit-font-smoothing:antialiased;
+}
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:1000;
+  background:var(--ink);color:#fff;padding:10px 16px;border-radius:0 0 10px 0;
+  font-weight:700;text-decoration:none;
+}
+.skip:focus{left:0}
+button:focus-visible,select:focus-visible,a:focus-visible,[tabindex="0"]:focus-visible{
+  outline:3px solid var(--focus);outline-offset:2px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* Header */
+header{
+  background:linear-gradient(135deg,#073b2f 0%,#0b5c48 55%,#0f755c 100%);
+  color:#fff;
+  padding:22px 0 20px;
+  border-bottom:4px solid #2aa182;
+}
+.hdr-row{
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;
+}
+.hdr-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:700;letter-spacing:.03em;
+  color:#c9efe2;margin-bottom:6px;
+}
+h1{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.25;letter-spacing:-.02em}
+.hdr-sub{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.9);max-width:660px}
+.hdr-meta{
+  display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;
+}
+.badge-date{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
+  color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;
+  white-space:nowrap;
+}
+.badge-scope{font-size:12px;color:#d6f2e8}
+
+/* Main */
+main{padding:16px 0 28px}
+
+/* Tabs */
+.tabs-wrap{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px;box-shadow:var(--shadow);margin-bottom:14px;
+}
+.tabs-label{font-size:12px;font-weight:700;color:var(--mut);margin:0 0 8px;display:flex;align-items:center;gap:6px}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.tab-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:42px;padding:8px 14px;
+  border:1.5px solid var(--line-s);border-radius:999px;
+  background:#fff;color:var(--ink-2);
+  font-size:14px;font-weight:600;font-family:inherit;
+  cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .08s;
+}
+.tab-btn:hover{border-color:var(--acc);background:var(--acc-xl)}
+.tab-btn:active{transform:translateY(1px)}
+.tab-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.tab-btn[data-cat="mosquito"] .tab-dot{background:var(--acc)}
+.tab-btn[data-cat="tick"] .tab-dot{background:var(--tick)}
+.tab-btn[data-cat="mite"] .tab-dot{background:var(--mite)}
+.tab-btn.on{color:#fff;box-shadow:0 2px 8px rgba(11,110,86,.25)}
+.tab-btn.on .tab-dot{background:#fff}
+.tab-btn.on[data-cat="mosquito"]{background:var(--acc);border-color:var(--acc)}
+.tab-btn.on[data-cat="tick"]{background:var(--tick);border-color:var(--tick);box-shadow:0 2px 8px rgba(154,78,18,.25)}
+.tab-btn.on[data-cat="mite"]{background:var(--mite);border-color:var(--mite);box-shadow:0 2px 8px rgba(52,74,142,.25)}
+
+/* Context banner & Controls */
+.ctrl-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;box-shadow:var(--shadow);margin-bottom:14px;
+}
+.ctrl-top{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  padding-bottom:12px;border-bottom:1px solid var(--line);
+}
+.prog-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.prog-cat{
+  font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:var(--acc-l);color:var(--acc-d);
+}
+.prog-cat.tick{background:var(--tick-l);color:var(--tick)}
+.prog-cat.mite{background:var(--mite-l);color:var(--mite)}
+.prog-title{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.prog-desc{margin:4px 0 0;font-size:13.5px;color:var(--mut)}
+
+.year-ctrl{
+  display:flex;align-items:center;gap:6px;flex-shrink:0;
+}
+.year-ctrl label{font-size:13px;font-weight:700;color:var(--ink-2);margin-right:2px}
+.yr-btn{
+  min-width:38px;height:38px;border:1.5px solid var(--line-s);border-radius:10px;
+  background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.yr-btn:hover:not(:disabled){border-color:var(--acc);background:var(--acc-xl)}
+.yr-btn:disabled{opacity:.38;cursor:not-allowed}
+select#year{
+  height:38px;padding:0 12px;border:1.5px solid var(--acc);border-radius:10px;
+  background:var(--acc-xl);color:var(--ink);font-size:15px;font-weight:700;font-family:inherit;
+  cursor:pointer;min-width:102px;
+}
+
+.sites-row{margin-top:12px}
+.sites-head{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;
+}
+.sites-label{font-size:12.5px;font-weight:700;color:var(--mut)}
+.sites-hint{font-size:12px;color:var(--mut)}
+#sites{display:flex;flex-wrap:wrap;gap:6px}
+.site-btn{
+  min-height:38px;padding:6px 12px;border:1px solid var(--line-s);border-radius:10px;
+  background:#fff;color:var(--ink-2);font-size:13.5px;font-weight:500;font-family:inherit;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.site-btn:hover{border-color:var(--acc);background:var(--acc-xl)}
+.site-btn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.site-btn .cnt-pill{
+  font-size:11.5px;padding:1px 6px;border-radius:999px;
+  background:rgba(18,43,34,.08);color:var(--mut);font-variant-numeric:tabular-nums;
+}
+.site-btn.on .cnt-pill{background:rgba(255,255,255,.2);color:#fff}
+.site-btn.is-zero .cnt-pill{color:#6b7280}
+
+/* Summary Strip */
+.summary-strip{
+  background:var(--acc-l);border:1px solid #b9dfd0;border-left:5px solid var(--acc);
+  border-radius:12px;padding:11px 15px;margin-bottom:14px;
+  font-size:14.5px;color:var(--ink);line-height:1.5;
+}
+.summary-strip.tick{background:var(--tick-l);border-color:#eccca6;border-left-color:var(--tick)}
+.summary-strip.mite{background:var(--mite-l);border-color:#c6d1ee;border-left-color:var(--mite)}
+.summary-strip strong{font-weight:800}
+
+/* KPI Grid */
+#kpis{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;
+}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;
+  min-width:0;
+}
+.kpi-label{font-size:12.5px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:6px}
+.kpi-val{
+  font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.02em;
+  color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums;
+  word-break:break-word;
+}
+.kpi-val .unit{font-size:14px;font-weight:600;color:var(--mut);margin-left:3px}
+.kpi-sub{font-size:12.5px;color:var(--mut);line-height:1.4;margin-top:2px}
+.kpi-sub em{font-style:italic;color:#556f64}
+.yoy{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;
+  width:fit-content;margin-top:2px;font-variant-numeric:tabular-nums;
+}
+.yoy.up{background:#fdecea;color:#a0291b}
+.yoy.down{background:#e6f3ee;color:#08543f}
+.yoy.flat{background:#eef1f0;color:#41564d}
+.yoy.na{background:#f3f4f6;color:#4b5563}
+.yoy-note{display:block;font-size:11.5px;color:var(--warn);margin-top:3px;font-weight:600}
+.link-reset{
+  background:none;border:none;padding:0;color:var(--acc);font-size:12.5px;
+  font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit;
+}
+
+/* Cards & 2-col layout */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);margin-bottom:14px;min-width:0;
+}
+.card-head{
+  display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px;
+  margin-bottom:12px;
+}
+.card-head h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.card-sub{margin:3px 0 0;font-size:13px;color:var(--mut)}
+.grid-2{
+  display:grid;grid-template-columns:1.08fr 1fr;gap:14px;margin-bottom:14px;
+}
+.grid-2>.card{margin-bottom:0;display:flex;flex-direction:column}
+
+/* Chart toggle controls */
+.seg{display:inline-flex;border:1px solid var(--line-s);border-radius:10px;overflow:hidden;background:#f7faf8}
+.seg button{
+  border:none;background:transparent;color:var(--ink-2);
+  padding:6px 11px;min-height:34px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;
+}
+.seg button.on{background:var(--acc);color:#fff}
+.chk-pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+  color:var(--ink-2);padding:5px 10px;border:1px solid var(--line-s);border-radius:10px;
+  background:#fff;cursor:pointer;min-height:34px;user-select:none;
+}
+.chk-pill input{accent-color:var(--acc);width:15px;height:15px;margin:0}
+.chart-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+/* Map */
+#map{height:380px;border-radius:12px;z-index:0;border:1px solid var(--line);background:#e8f0ec}
+#map svg{width:auto;height:auto}
+.map-legend{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px;
+  font-size:12.5px;color:var(--mut);
+}
+.leg-item{display:inline-flex;align-items:center;gap:5px}
+.leg-dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.leg-dot.sel{background:rgba(11,110,86,.75);border:2px solid #0b6e56}
+.leg-dot.dim{background:rgba(157,184,173,.4);border:2px solid #7f9c90}
+.leg-dot.zero{background:#f3f4f6;border:2px dashed #6b7280}
+.leg-dot.multi{background:rgba(11,110,86,.8);border:2px solid #fff;box-shadow:0 0 0 1.5px #0b6e56}
+.map-note{
+  margin:8px 0 0;font-size:12.5px;color:var(--warn);background:var(--warn-l);
+  border:1px solid #f0d7a7;padding:7px 10px;border-radius:8px;
+}
+.map-tip{margin:8px 0 0;font-size:12.5px;color:var(--mut)}
+.btn-sm{
+  min-height:34px;padding:5px 11px;border:1px solid var(--line-s);border-radius:9px;
+  background:#fff;color:var(--ink-2);font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;
+}
+.btn-sm:hover{border-color:var(--acc);background:var(--acc-xl)}
+.multi-badge-icon{background:none;border:none}
+.multi-badge{
+  background:var(--ink);color:#fff;font-size:11px;font-weight:800;
+  width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);
+}
+.popup-list{display:flex;flex-direction:column;gap:5px;min-width:170px}
+.popup-list-title{font-size:12px;font-weight:700;color:#4a6359;margin-bottom:2px}
+.popup-site-btn{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:6px 9px;border:1px solid #c0d3c9;border-radius:8px;background:#fff;
+  color:#122b22;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;text-align:left;
+}
+.popup-site-btn:hover{background:#e6f3ee;border-color:#0b6e56}
+.popup-site-btn.on{background:#0b6e56;color:#fff;border-color:#0b6e56}
+.map-fallback{
+  height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:24px;color:var(--mut);font-size:14px;
+}
+
+/* Trend chart */
+#trend{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:260px}
+#trend svg{width:100%;height:auto;display:block;overflow:visible}
+.chart-tooltip{
+  position:absolute;pointer-events:none;z-index:10;
+  background:#122b22;color:#fff;padding:8px 11px;border-radius:10px;
+  font-size:12.5px;line-height:1.45;box-shadow:0 8px 20px rgba(0,0,0,.2);
+  white-space:nowrap;transform:translate(-50%,-105%);opacity:0;transition:opacity .1s;
+}
+.chart-tooltip.show{opacity:1}
+.chart-legend{
+  display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12.5px;color:var(--mut);
+}
+.cl-line{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.cl-dash{display:inline-block;width:16px;height:0;border-top:2.5px dashed #6b7280;vertical-align:middle;margin-right:5px}
+.chart-hit{cursor:pointer}
+.chart-hit:hover .hit-bar{fill:rgba(11,110,86,.08)}
+
+/* Species section */
+.sp-callout{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  background:var(--acc-xl);border:1px solid var(--line);border-radius:10px;
+  padding:9px 12px;margin-bottom:12px;font-size:13.5px;color:var(--ink-2);
+}
+.sp-callout strong{color:var(--ink)}
+.sp-list{display:flex;flex-direction:column;gap:9px}
+.sp-row{
+  display:grid;grid-template-columns:minmax(180px,290px) 1fr auto;
+  align-items:center;gap:12px;
+  padding:6px 8px;border-radius:10px;
+  transition:background .12s;
+}
+.sp-row:hover{background:#f5f9f7}
+.sp-name{min-width:0}
+.sp-ko{
+  font-size:14px;font-weight:700;color:var(--ink);
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;line-height:1.3;
+}
+.sp-sci{font-size:12px;color:var(--mut);font-style:italic;display:block;margin-top:1px}
+.vtag{
+  display:inline-flex;align-items:center;font-size:11px;font-weight:700;
+  padding:1px 7px;border-radius:999px;font-style:normal;white-space:nowrap;
+}
+.vtag.je{background:#e0f2fe;color:#075985}
+.vtag.mal{background:#e6f3ee;color:#08543f}
+.vtag.sfts{background:#fdf2e6;color:#9a4e12}
+.vtag.tsutsu{background:#eef2fc;color:#344a8e}
+.sp-track{
+  background:#e6eeea;border-radius:999px;height:14px;overflow:hidden;position:relative;min-width:60px;
+}
+.sp-fill{height:100%;border-radius:999px;background:var(--acc);transition:width .25s ease}
+.sp-fill.tick{background:var(--tick)}
+.sp-fill.mite{background:var(--mite)}
+.sp-fill.other{background:#73847d}
+.sp-stat{
+  text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:116px;
+}
+.sp-stat b{font-size:14px;color:var(--ink)}
+.sp-stat span{font-size:12.5px;color:var(--mut);margin-left:5px}
+.sp-more-wrap{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.sp-glossary{
+  margin-top:10px;padding:10px 12px;background:#f7faf8;border:1px dashed var(--line-s);
+  border-radius:10px;font-size:12.5px;color:var(--mut);line-height:1.55;
+}
+
+/* Table */
+.tbl-scroll-hint{
+  display:none;align-items:center;justify-content:center;gap:6px;
+  font-size:12.5px;font-weight:700;color:var(--acc-d);
+  background:var(--acc-l);border-radius:8px;padding:6px 10px;margin-bottom:8px;
+}
+.tbl-wrap{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  border:1px solid var(--line);border-radius:12px;position:relative;
+}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:740px}
+thead th{
+  background:#eef4f1;color:var(--ink);font-weight:700;
+  padding:10px 8px;border-bottom:2px solid var(--line-s);
+  text-align:right;white-space:nowrap;position:sticky;top:0;z-index:2;
+}
+thead th:first-child{text-align:left;left:0;z-index:3;min-width:140px;padding-left:12px}
+thead th.col-annual{background:#fff6e5;color:#7a4200}
+thead th.col-total{background:#e2efe9;color:var(--ink)}
+tbody td{
+  padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;background:#fff;color:var(--ink);
+}
+tbody td:first-child{
+  text-align:left;position:sticky;left:0;z-index:1;background:#fff;
+  font-weight:600;padding-left:12px;border-right:1px solid var(--line);
+}
+tbody td.zero{color:#687a72}
+tbody td.empty{color:#98a8a1}
+tbody td.col-annual{background:#fffbf2;color:#7a4200;font-weight:600}
+tbody td.col-total{background:#f2f8f5;font-weight:800}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover td{background:#eef6f2}
+tbody tr.clickable:hover td:first-child{background:#eef6f2}
+tbody tr.sel td{background:#e4f2ec !important;font-weight:700}
+tbody tr.sel td:first-child{
+  background:#e4f2ec !important;box-shadow:inset 4px 0 0 var(--acc);color:var(--acc-d);
+}
+tfoot td{
+  background:#eef4f1;color:var(--ink);font-weight:800;padding:10px 8px;
+  border-top:2px solid var(--line-s);text-align:right;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+tfoot td:first-child{
+  text-align:left;position:sticky;left:0;z-index:1;background:#eef4f1;
+  padding-left:12px;border-right:1px solid var(--line);
+}
+tfoot td.col-annual{background:#fff1d4;color:#7a4200}
+tfoot td.col-total{background:#d7ebe2}
+.tbl-note{margin:10px 0 0;font-size:12.5px;color:var(--mut);line-height:1.5}
+.tbl-note.warn{color:var(--warn);background:var(--warn-l);border:1px solid #f0d7a7;padding:8px 11px;border-radius:8px}
+
+/* Prevention Cards */
+.prev-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
+.prev-card{
+  border:1px solid var(--line);border-radius:12px;padding:14px 15px;
+  background:#f8fbf9;transition:border-color .2s,background .2s,box-shadow .2s;
+}
+.prev-card.active{
+  background:#fff;border:2px solid var(--acc);box-shadow:0 4px 14px rgba(11,110,86,.12);
+}
+.prev-card.active.tick{border-color:var(--tick);box-shadow:0 4px 14px rgba(154,78,18,.12)}
+.prev-card.active.mite{border-color:var(--mite);box-shadow:0 4px 14px rgba(52,74,142,.12)}
+.prev-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.prev-icon{
+  width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--acc-l);color:var(--acc-d);flex-shrink:0;
+}
+.prev-card.tick .prev-icon{background:var(--tick-l);color:var(--tick)}
+.prev-card.alert .prev-icon{background:#fdecea;color:#a0291b}
+.prev-head h3{margin:0;font-size:15px;font-weight:800}
+.prev-card ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-2);line-height:1.6}
+.prev-card li{margin-bottom:3px}
+.prev-tag{
+  margin-left:auto;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;
+  background:var(--acc);color:#fff;white-space:nowrap;
+}
+.prev-card.active.tick .prev-tag{background:var(--tick)}
+.prev-card.active.mite .prev-tag{background:var(--mite)}
+
+/* States */
+.empty-box{
+  padding:28px 18px;text-align:center;color:var(--mut);font-size:14px;
+  background:#f8fbf9;border:1px dashed var(--line-s);border-radius:12px;
+}
+.err-box{
+  padding:24px 18px;background:#fdecea;border:1px solid #f5c2bc;border-radius:14px;
+  color:#7f1d1d;font-size:15px;margin:20px 0;
+}
+.loading-box{
+  padding:36px 18px;text-align:center;color:var(--mut);font-size:15px;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;margin:16px 0;
+}
+.spinner{
+  width:28px;height:28px;border:3px solid #d4e2db;border-top-color:var(--acc);
+  border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+
+/* Footer */
+footer{
+  max-width:1180px;margin:0 auto;padding:18px 18px 42px;
+  color:var(--mut);font-size:13px;line-height:1.6;border-top:1px solid var(--line);
+}
+footer p{margin:4px 0}
+
+/* Responsive */
+@media (max-width:980px){
+  #kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-2{grid-template-columns:1fr}
+  .prev-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .tbl-scroll-hint{display:flex}
+}
+@media (max-width:640px){
+  .wrap{padding:0 12px}
+  header{padding:18px 0 16px}
+  .hdr-meta{align-items:flex-start}
+  .tabs-wrap,.ctrl-card,.card{padding:13px}
+  .tab-btn{font-size:13px;padding:7px 12px;min-height:40px}
+  .sp-row{grid-template-columns:1fr auto;gap:6px 10px}
+  .sp-track{grid-column:1 / -1;order:3;height:12px}
+  .sp-stat{min-width:auto}
+  #map{height:310px}
+  .kpi{padding:12px 13px}
+  .kpi-val{font-size:21px}
+}
+@media print{
+  body{background:#fff}
+  header{background:#0b5c48 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tabs-wrap,.year-ctrl .yr-btn,.chart-tools,.btn-sm,.tbl-scroll-hint,.skip{display:none !important}
+  .card,.kpi,.ctrl-card{box-shadow:none;break-inside:avoid}
+  .grid-2{grid-template-columns:1fr}
+  .tbl-wrap{overflow:visible}
+  table{min-width:0;font-size:11px}
+}
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip">본문 바로가기</a>
+
+<header>
+  <div class="wrap">
+    <div class="hdr-row">
+      <div>
+        <div class="hdr-eyebrow">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          강원특별자치도 도민 공개 집계 현황
+        </div>
+        <h1>강원 감염병 매개체 감시 현황</h1>
+        <p class="hdr-sub">일본뇌염·말라리아 매개모기, 기후변화 대응 매개체, 털진드기, 어린이 숲 참진드기 채집 집계 결과를 한눈에 확인하세요.</p>
+      </div>
+      <div class="hdr-meta">
+        <span class="badge-date" id="gen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          자료 기준일 확인 중…
+        </span>
+        <span class="badge-scope">집계 결과만 공개 (개별 원본·검사 결과 미포함)</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main-content">
+  <div id="app-state" class="loading-box" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    감시 현황 집계 자료를 불러오는 중입니다…
+  </div>
+
+  <div id="dashboard" hidden>
+    <!-- 사업 탭 -->
+    <section class="tabs-wrap" aria-label="감시 사업 선택">
+      <div class="tabs-label">1. 감시 사업 선택</div>
+      <nav id="tabs" aria-label="감시 사업 목록"></nav>
+    </section>
+
+    <!-- 현재 사업 안내 + 연도/지점 필터 -->
+    <section class="ctrl-card" aria-label="조회 조건">
+      <div class="ctrl-top">
+        <div>
+          <div class="prog-title-row">
+            <span class="prog-cat" id="prog-cat">모기 감시</span>
+            <h2 class="prog-title" id="prog-title">-</h2>
+          </div>
+          <p class="prog-desc" id="prog-desc"></p>
+        </div>
+        <div class="year-ctrl">
+          <label for="year">조사년도</label>
+          <button type="button" class="yr-btn" id="yr-prev" aria-label="이전 연도 보기" title="이전 연도">‹</button>
+          <select id="year" aria-label="조사년도 선택"></select>
+          <button type="button" class="yr-btn" id="yr-next" aria-label="다음 연도 보기" title="다음 연도">›</button>
+        </div>
+      </div>
+
+      <div class="sites-row">
+        <div class="sites-head">
+          <span class="sites-label" id="sites-label">2. 채집지점 선택 (선택한 사업의 지점만 표시)</span>
+          <span class="sites-hint">지점 버튼이나 아래 지도 핀을 눌러 상세 현황을 볼 수 있습니다</span>
+        </div>
+        <nav id="sites" aria-label="채집지점 목록"></nav>
+      </div>
+    </section>
+
+    <!-- 한눈에 보는 요약 문장 -->
+    <div class="summary-strip" id="summary-strip" role="status" aria-live="polite"></div>
+
+    <!-- KPI 카드 -->
+    <section id="kpis" aria-label="핵심 감시 지표"></section>
+
+    <!-- 지도 + 월별 추세 (데스크톱 2열) -->
+    <div class="grid-2">
+      <section class="card" aria-labelledby="map-heading">
+        <div class="card-head">
+          <div>
+            <h2 id="map-heading">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              채집지점 지도
+            </h2>
+            <p class="card-sub">핀 크기는 해당 연도 채집 개체수에 비례합니다.</p>
+          </div>
+          <button type="button" class="btn-sm" id="map-reset-btn">전체 지점 보기</button>
+        </div>
+        <div id="map" role="region" aria-label="강원 채집지점 지도"></div>
+        <div class="map-legend" aria-label="지도 범례">
+          <span class="leg-item"><span class="leg-dot sel"></span>선택·활성 지점</span>
+          <span class="leg-item"><span class="leg-dot dim"></span>다른 지점</span>
+          <span class="leg-item"><span class="leg-dot zero"></span>조사됨(0개체)</span>
+          <span class="leg-item"><span class="leg-dot multi"></span>숫자 배지: 같은 좌표 복수 지점</span>
+        </div>
+        <p class="map-tip">핀을 누르면 그 지점 데이터로 바뀝니다. 여러 지점이 같은 좌표에 있으면 목록에서 고를 수 있습니다.</p>
+        <p class="map-note" id="map-overlap-note" hidden></p>
+      </section>
+
+      <section class="card" aria-labelledby="trend-heading">
+        <div class="card-head">
+          <div>
+            <h2 id="trend-heading">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              월별 채집 개체수
+            </h2>
+            <p class="card-sub" id="trend-sub">월별 추세(연간합계 행 제외)</p>
+          </div>
+          <div class="chart-tools">
+            <div class="seg" role="group" aria-label="그래프 유형">
+              <button type="button" data-ctype="line" class="on" aria-pressed="true">꺾은선</button>
+              <button type="button" data-ctype="bar" aria-pressed="false">막대</button>
+            </div>
+            <label class="chk-pill" id="yoy-toggle-wrap">
+              <input type="checkbox" id="show-yoy" checked>
+              전년 비교
+            </label>
+          </div>
+        </div>
+        <div id="trend"></div>
+        <div class="chart-legend" id="trend-legend"></div>
+      </section>
+    </div>
+
+    <!-- 종별 구성 -->
+    <section class="card" aria-labelledby="sp-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="sp-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            종별 구성
+          </h2>
+          <p class="card-sub">전문 학명과 함께 우리말 이름(국명)을 나란히 표시했습니다.</p>
+        </div>
+        <button type="button" class="btn-sm" id="glossary-btn" aria-expanded="false" aria-controls="sp-glossary">
+          용어·표기 안내
+        </button>
+      </div>
+      <div id="sp-callout"></div>
+      <div id="species"></div>
+      <div class="sp-glossary" id="sp-glossary" hidden>
+        <strong>알기 쉬운 용어 안내</strong><br>
+        · <strong>우점종</strong>: 선택한 연도·지점에서 가장 많이 채집된 종입니다.<br>
+        · <strong>매개종 배지</strong>: 해당 감염병을 옮길 수 있다고 알려진 종의 일반적 생태 정보이며, <strong>채집된 개체의 병원체 양성 여부를 뜻하지 않습니다.</strong><br>
+        · <strong>학명</strong>: 전 세계 공통으로 쓰는 생물 이름(라틴어 이탤릭체)으로, 기존 자료와의 정확한 대조를 위해 국명 아래에 함께 표기했습니다.<br>
+        · <strong>미동정(유충) / 기타</strong>: 크기가 작거나 손상되어 종 수준까지 구분하기 어려운 개체로, 확인 종수 계산에서는 분리하여 표시합니다.
+      </div>
+    </section>
+
+    <!-- 지점별 월별 표 -->
+    <section class="card" aria-labelledby="tbl-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="tbl-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            지점별 월별 채집현황
+          </h2>
+          <p class="card-sub">행을 누르면 해당 지점으로 이동합니다. 짙은 색일수록 해당 월 채집량이 많습니다.</p>
+        </div>
+        <div class="seg" role="group" aria-label="표 정렬 기준">
+          <button type="button" data-sort="total" class="on" aria-pressed="true">합계순</button>
+          <button type="button" data-sort="name" aria-pressed="false">이름순</button>
+        </div>
+      </div>
+      <div class="tbl-scroll-hint" aria-hidden="true">← 표를 좌우로 밀어서 모든 월을 확인하세요 →</div>
+      <div id="regions"></div>
+    </section>
+
+    <!-- 예방수칙 -->
+    <section class="card" aria-labelledby="prev-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="prev-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            감염병 매개체 예방수칙
+          </h2>
+          <p class="card-sub">모기·진드기에 물리지 않는 것이 가장 확실한 예방법입니다.</p>
+        </div>
+      </div>
+      <div class="prev-grid">
+        <article class="prev-card" id="prev-mosquito">
+          <div class="prev-head">
+            <span class="prev-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+            </span>
+            <h3>모기 물림 예방</h3>
+            <span class="prev-tag" hidden>현재 사업</span>
+          </div>
+          <ul>
+            <li>야간·새벽 야외활동 시 밝은 색의 긴 소매 옷과 긴 바지를 착용하세요.</li>
+            <li>노출된 피부와 옷에 식약처 허가 기피제를 사용하세요.</li>
+            <li>집 주변 물웅덩이·화분 받침 등 고인 물을 없애고 방충망을 점검하세요.</li>
+            <li>일본뇌염 국가예방접종 대상자는 권장 일정에 따라 접종하세요.</li>
+          </ul>
+        </article>
+        <article class="prev-card tick" id="prev-tick">
+          <div class="prev-head">
+            <span class="prev-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a7 7 0 0 0-7 7v4a7 7 0 0 0 14 0v-4a7 7 0 0 0-7-7z"/><path d="M5 10H2M22 10h-3M5 14H2M22 14h-3"/></svg>
+            </span>
+            <h3>진드기·털진드기 예방</h3>
+            <span class="prev-tag" hidden>현재 사업</span>
+          </div>
+          <ul>
+            <li>농작업·등산·풀밭 활동 시 긴 옷, 토시, 목수건, 장화 등을 착용하세요.</li>
+            <li>풀숲·덤불 위에 바로 앉거나 눕지 말고, 돗자리를 사용하세요.</li>
+            <li>귀가 후 즉시 샤워하고 입었던 옷을 털어 세탁하세요.</li>
+            <li>머리카락 속·귀 뒤·무릎 뒤 등 몸에 진드기가 붙었는지 꼼꼼히 확인하세요.</li>
+          </ul>
+        </article>
+        <article class="prev-card alert" id="prev-alert">
+          <div class="prev-head">
+            <span class="prev-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <h3>물렸을 때·증상 시 대처</h3>
+          </div>
+          <ul>
+            <li>참진드기가 피부에 붙어 있다면 손으로 무리하게 떼지 말고 의료기관을 방문하세요.</li>
+            <li>야외활동 후 2주 이내 발열·두통·오한·구토·검은 딱지(가피) 등이 나타나면 즉시 진료받으세요.</li>
+            <li>진료 시 최근 야외활동 지역과 시기를 의료진에게 알려주세요.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </div>
 </main>
-<footer>본 페이지는 감시사업 집계 결과를 공개한 것으로, 원본 자료와 검사 정보는 포함하지 않습니다. 채집 개체수는 조사지점·방법에 따라 달라질 수 있어 지역 간 단순 비교에는 주의가 필요합니다.</footer>
+
+<footer>
+  <p><strong>안내</strong> · 본 페이지는 감시사업 집계 결과를 도민에게 공개한 것으로, 원본 조사 행·입력자 정보·병원체 검사 및 양성 결과는 포함하지 않으며 외부로 데이터를 전송하지 않습니다.</p>
+  <p>채집 개체수는 조사지점 환경, 채집기 종류, 기상 조건 및 조사 횟수에 따라 달라질 수 있으므로 지역·연도 간 단순 비교에는 주의가 필요합니다. 없는 자료는 임의로 채우지 않고 <strong>-</strong> 또는 <strong>자료 없음</strong>으로 표기합니다.</p>
+</footer>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let DATA,cur='je',site='전체';
-const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ko-KR');
-fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;$('gen').textContent='자료 기준일 '+d.generated_at;
- $('tabs').innerHTML=Object.entries(d.datasets).map(([k,v])=>`<button data-k="${k}">${v.label}</button>`).join('');
- document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;site='전체';initYears();render()});
- initYears();render();});
-const COORDS={
-"강릉시 산대월리":[37.8140,128.8760],"횡성군 하대리":[37.4575,128.0740],"춘천시 산천리":[37.9440,127.7550],"춘천시 유포리":[37.9470,127.7780],
-"춘천시 중앙동":[37.8837,127.7293],"춘천시 지내리":[37.9576,127.7292],"철원군 대마리":[38.2575,127.1662],"철원군 학사리":[38.2492,127.4191],
-"화천군 신읍리":[38.1139,127.7011],"양구군 구암리":[38.0776,128.0051],"인제군 덕산리":[38.0838,128.1858],"고성군 명파리":[38.5421,128.4010],
-"춘천시보건소":[37.8756,127.7205],"백로서식지":[37.8795,127.7694],"삼천동":[37.8700,127.7037],"퇴계동주민센터":[37.8623,127.7294],"종가오리":[37.8824,127.7731],"마성산업":[37.8780,127.7250],"주택":[37.8800,127.7350],
-"인제 초지":[38.0650,128.1700],"인제 잡목림":[38.0650,128.1700],"인제 산길":[38.0650,128.1700],"인제 무덤":[38.0650,128.1700],
-"화천 초지":[38.1060,127.7080],"화천 잡목림":[38.1060,127.7080],"화천 산길":[38.1060,127.7080],"화천 무덤":[38.1060,127.7080],
-"철원 논":[38.1460,127.3130],"철원 밭":[38.1460,127.3130],"철원 수로":[38.1460,127.3130],"철원 야산":[38.1460,127.3130],"철원 저수지":[38.1460,127.3130],"철원 초지":[38.1460,127.3130],
-"춘천":[37.8737,127.7023],"인제":[38.0864,128.1242],"양양":[37.9302,128.6757],"속초":[38.2011,128.5382],"삼마치":[37.6026,127.8984],
-"홍천":[37.6970,127.8888],"정선":[37.3806,128.6608],"남산":[37.7924,127.6099]
+let DATA = null;
+let cur = 'je';
+let site = '전체';
+let chartType = 'line';
+let showYoY = true;
+let showAllSpecies = false;
+let tableSort = 'total';
+let map = null;
+let layer = null;
+
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('ko-KR');
+const fmtPct = (v, tot) => {
+  if (!tot) return '0%';
+  const p = v / tot * 100;
+  return (p > 0 && p < 0.1 ? '<0.1' : p.toFixed(1)) + '%';
 };
-let map,layer;
-function drawMap(sites,siteTot){
- if(!map){map=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);}
- if(layer)layer.remove();layer=L.layerGroup().addTo(map);
- const mx=Math.max(...sites.map(n=>siteTot[n]),1),pts=[];
- const DC=(DATA.datasets[cur].coords||{});sites.forEach(n=>{const c=DC[n]||COORDS[n];if(!c)return;pts.push(c);
-  const sel=site==='전체'||site===n;
-  L.circleMarker(c,{radius:8+18*Math.sqrt(siteTot[n]/mx),color:sel?'#0e7a5f':'#9db8ad',fillColor:sel?'#0e7a5f':'#cfe0d8',fillOpacity:sel?.75:.35,weight:2})
-   .bindTooltip(`${n}<br>${fmt(siteTot[n])}개체`).on('click',()=>{site=n;render()}).addTo(layer);});
- if(pts.length)map.fitBounds(pts,{padding:[30,30]});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[ch]));
+
+/* 사업별 메타 설명 (화면에 이해를 돕는 안내만 제공, 데이터 수치 생성 없음) */
+const DATASET_META = {
+  je: {
+    cat: 'mosquito', catLabel: '모기 감시',
+    desc: '일본뇌염 매개모기(작은빨간집모기 등) 발생 동향을 파악하기 위해 도내 주요 지점에서 4~10월 채집한 집계 결과입니다.',
+    keySpecies: ['Culex tritaeniorhynchus', 'Cx. tritaeniorhynchus'],
+    keyTitle: '일본뇌염 주요 매개종(작은빨간집모기)'
+  },
+  mal: {
+    cat: 'mosquito', catLabel: '모기 감시',
+    desc: '말라리아 위험·관리 지역에서 말라리아 매개모기(얼룩날개모기류)의 발생 밀도를 감시한 집계 결과입니다.',
+    keySpecies: ['Anopheles spp.', 'An. sinensis', 'An. sineroides'],
+    keyTitle: '말라리아 매개모기속(얼룩날개모기류)'
+  },
+  cli_moq: {
+    cat: 'mosquito', catLabel: '기후변화 · 모기',
+    desc: '기후변화에 따른 모기 분포 변화를 살피기 위해 권역별 거점(도심·축사·철새도래지 등)에서 채집한 집계 결과입니다.',
+    keySpecies: ['Cx. tritaeniorhynchus', 'Culex tritaeniorhynchus', 'Anopheles spp.', 'An. sinensis'],
+    keyTitle: '주요 감염병 매개모기'
+  },
+  cli_tick: {
+    cat: 'tick', catLabel: '기후변화 · 참진드기',
+    desc: '기후변화에 따른 참진드기 발생 변화를 파악하기 위해 초지·산길·잡목림·무덤 등 환경별로 채집한 집계 결과입니다.',
+    keySpecies: ['H. longicornis', 'Haemaphysalis longicornis'],
+    keyTitle: 'SFTS 주요 매개종(작은소피참진드기)'
+  },
+  mite_dist: {
+    cat: 'mite', catLabel: '털진드기 감시',
+    desc: '야생 설치류에 기생하는 털진드기 분포 현황을 봄·가을 중심으로 조사한 집계 결과입니다.',
+    keySpecies: [],
+    keyTitle: ''
+  },
+  mite_gen: {
+    cat: 'mite', catLabel: '털진드기 감시',
+    desc: '채집기를 이용해 논·밭·수로·초지 등 환경별 털진드기 발생 시기와 종 구성을 조사한 집계 결과입니다.',
+    keySpecies: ['L. scutellare', 'L. pallidum', 'L. palpale', 'L. orientale'],
+    keyTitle: '쯔쯔가무시증 주요 매개 털진드기속'
+  },
+  forest: {
+    cat: 'tick', catLabel: '어린이 숲 · 참진드기',
+    desc: '어린이 숲 체험장 등 도내 산림 활동 공간의 참진드기 분포를 4~11월 조사한 집계 결과입니다.',
+    keySpecies: ['Haemaphysalis longicornis', 'H. longicornis'],
+    keyTitle: 'SFTS 주요 매개종(작은소피참진드기)'
+  }
+};
+
+/* 국명 및 매개 정보 (국가생물종목록·질병관리청 공식 국명 기준, 병원체 양성 정보 아님) */
+const SPECIES_INFO = {
+  'Culex tritaeniorhynchus': { ko: '작은빨간집모기', tag: '일본뇌염 매개', cls: 'je' },
+  'Cx. tritaeniorhynchus': { ko: '작은빨간집모기', tag: '일본뇌염 매개', cls: 'je' },
+  'Culex pipiens': { ko: '빨간집모기' },
+  'Cx. pipiens': { ko: '빨간집모기' },
+  'Culex bitaeniorhynchus': { ko: '반점날개집모기' },
+  'Cx. bitaeniorhynchus': { ko: '반점날개집모기' },
+  'Culex orientalis': { ko: '동양집모기' },
+  'Cx. orientalis': { ko: '동양집모기' },
+  'Culex vagans': { ko: '줄다리집모기' },
+  'Cx. vagans': { ko: '줄다리집모기' },
+  'Aedes vexans': { ko: '금빛숲모기' },
+  'Ae. vexans': { ko: '금빛숲모기' },
+  'Ae. vexans nipponii': { ko: '금빛숲모기(아종)' },
+  'Aedes albopictus': { ko: '흰줄숲모기' },
+  'Ae. albopictus': { ko: '흰줄숲모기' },
+  'Aedes dorsalis': { ko: '등줄숲모기' },
+  'Ochlerotatus dorsalis': { ko: '등줄숲모기' },
+  'Aedes lineatopennis': { ko: '금빛어깨숲모기' },
+  'Ae. lineatopennis': { ko: '금빛어깨숲모기' },
+  'Aedes hatorii': { ko: '하토리숲모기' },
+  'Ochlerotatus koreicus': { ko: '한국숲모기' },
+  'Oc. koreicus': { ko: '한국숲모기' },
+  'Ochlerotatus togoi': { ko: '토고숲모기' },
+  'Oc. togoi': { ko: '토고숲모기' },
+  'Ochlerotatus nipponicus': { ko: '흰어깨숲모기' },
+  'Oc. nipponicus': { ko: '흰어깨숲모기' },
+  'Anopheles spp.': { ko: '얼룩날개모기류', tag: '말라리아 매개속', cls: 'mal' },
+  'An. sinensis': { ko: '중국얼룩날개모기', tag: '말라리아 매개', cls: 'mal' },
+  'An. sineroides': { ko: '가중국얼룩날개모기', tag: '말라리아 매개속', cls: 'mal' },
+  'Armigeres subalbatus': { ko: '큰검정들모기' },
+  'Ar. subalbatus': { ko: '큰검정들모기' },
+  'Coquillettidia ochracea': { ko: '노랑늪모기' },
+  'Coq. ochracea': { ko: '노랑늪모기' },
+  'Mansonia uniformis': { ko: '반점날개늪모기' },
+  'Man. uniformis': { ko: '반점날개늪모기' },
+  'Tripteroides bambusa': { ko: '긴얼룩다리모기' },
+  'Tri. bambusa': { ko: '긴얼룩다리모기' },
+  'Tox. christophi': { ko: '광릉왕모기' },
+  'Haemaphysalis longicornis': { ko: '작은소피참진드기', tag: 'SFTS 주요 매개', cls: 'sfts' },
+  'H. longicornis': { ko: '작은소피참진드기', tag: 'SFTS 주요 매개', cls: 'sfts' },
+  'Haemaphysalis flava': { ko: '개피참진드기' },
+  'H. flava': { ko: '개피참진드기' },
+  'Haemaphysalis japonica': { ko: '사슴피참진드기' },
+  'Haemaphisalis japonica': { ko: '사슴피참진드기' },
+  'H. japonica': { ko: '사슴피참진드기' },
+  'Haemaphysalis': { ko: '피참진드기속' },
+  'Ixodes nipponensis': { ko: '일본참진드기' },
+  'I. nipponensis': { ko: '일본참진드기' },
+  'Ixodes persulcatus': { ko: '산림참진드기' },
+  'Ixodes Persulcatus': { ko: '산림참진드기' },
+  'Ixodes': { ko: '참진드기속' },
+  'Amblyomma testudinarium': { ko: '뭉뚝참진드기' },
+  'L. scutellare': { ko: '활순털진드기', tag: '쯔쯔가무시증 주요 매개', cls: 'tsutsu' },
+  'L. pallidum': { ko: '대잎털진드기', tag: '쯔쯔가무시증 주요 매개', cls: 'tsutsu' },
+  'L. palpale': { ko: '수염털진드기', tag: '쯔쯔가무시증 매개', cls: 'tsutsu' },
+  'L. orientale': { ko: '동양털진드기', tag: '쯔쯔가무시증 매개', cls: 'tsutsu' },
+  'L. zetum': { ko: '반도털진드기' },
+  'L. tectum': { ko: '귀신털진드기' },
+  'L. subintermedium': { ko: '어리실대잎털진드기' },
+  'L. gemiticulum': { ko: '사촌수염털진드기' },
+  'N. tamiyai': { ko: '둥근혀털진드기' },
+  'N. kwangneungensis': { ko: '광릉털진드기' },
+  'N. japonica': { ko: '사륙털진드기' },
+  'N. gardellai': { ko: '가델방망이털진드기' },
+  'N. posekanyi': { ko: '바꾸리새방울털진드기' },
+  'H. miyagawai': { ko: '들꿩털진드기' },
+  'W. fragilis': { ko: '여윈손가락털진드기' },
+  '털진드기(설치류)': { ko: '털진드기 (설치류 기생)', isGroup: true },
+  '미동정(유충)': { ko: '미동정 (유충)', isOther: true },
+  '미동정/기타': { ko: '미동정 · 기타', isOther: true },
+  '미동정': { ko: '미동정', isOther: true },
+  '기타': { ko: '기타', isOther: true },
+  'I. -': { ko: '참진드기속 미상 (I. -)', isOther: true },
+  '미채집': { ko: '미채집', isPlaceholder: true },
+  '미실시': { ko: '미실시', isPlaceholder: true }
+};
+
+const COORDS = {
+  "강릉시 산대월리":[37.8140,128.8760],"횡성군 하대리":[37.4575,128.0740],"춘천시 산천리":[37.9440,127.7550],"춘천시 유포리":[37.9470,127.7780],
+  "춘천시 중앙동":[37.8837,127.7293],"춘천시 지내리":[37.9576,127.7292],"철원군 대마리":[38.2575,127.1662],"철원군 학사리":[38.2492,127.4191],
+  "화천군 신읍리":[38.1139,127.7011],"양구군 구암리":[38.0776,128.0051],"인제군 덕산리":[38.0838,128.1858],"고성군 명파리":[38.5421,128.4010],
+  "춘천시보건소":[37.8756,127.7205],"백로서식지":[37.8795,127.7694],"삼천동":[37.8700,127.7037],"퇴계동주민센터":[37.8623,127.7294],"종가오리":[37.8824,127.7731],"마성산업":[37.8780,127.7250],"주택":[37.8800,127.7350],
+  "인제 초지":[38.0650,128.1700],"인제 잡목림":[38.0650,128.1700],"인제 산길":[38.0650,128.1700],"인제 무덤":[38.0650,128.1700],
+  "화천 초지":[38.1060,127.7080],"화천 잡목림":[38.1060,127.7080],"화천 산길":[38.1060,127.7080],"화천 무덤":[38.1060,127.7080],
+  "철원 논":[38.1460,127.3130],"철원 밭":[38.1460,127.3130],"철원 수로":[38.1460,127.3130],"철원 야산":[38.1460,127.3130],"철원 저수지":[38.1460,127.3130],"철원 초지":[38.1460,127.3130],
+  "춘천":[37.8737,127.7023],"인제":[38.0864,128.1242],"양양":[37.9302,128.6757],"속초":[38.2011,128.5382],"삼마치":[37.6026,127.8984],
+  "홍천":[37.6970,127.8888],"정선":[37.3806,128.6608],"남산":[37.7924,127.6099]
+};
+
+function getMeta(k) {
+  return DATASET_META[k] || { cat: 'mosquito', catLabel: '감시 현황', desc: '', keySpecies: [], keyTitle: '' };
 }
-function rows(){return DATA.datasets[cur].rows}
-function initYears(){const ys=[...new Set(rows().map(r=>r.year))].sort((a,b)=>b-a);
- $('year').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('year').onchange=render;}
-function render(){
- document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));
- const y=+$('year').value, all=rows().filter(r=>r.year===y);
- const siteTot={};all.forEach(r=>siteTot[r.region]=(siteTot[r.region]||0)+r.count);
- const sites=Object.keys(siteTot).sort((a,b)=>siteTot[b]-siteTot[a]);
- if(site!=='전체'&&!sites.includes(site))site='전체';
- $('sites').innerHTML=['전체',...sites].map(n=>`<button data-s="${n}" class="${n===site?'on':''}">${n}</button>`).join('');
- document.querySelectorAll('#sites button').forEach(b=>b.onclick=()=>{site=b.dataset.s;render()});
- const rs=site==='전체'?all:all.filter(r=>r.region===site);drawMap(sites,siteTot);
- const total=rs.reduce((s,r)=>s+r.count,0);
- const sp={},rg={},mo=Array(13).fill(0);
- rs.forEach(r=>{sp[r.species]=(sp[r.species]||0)+r.count;rg[r.region]=(rg[r.region]||0)+r.count;mo[r.month]+=r.count});
- const topSp=Object.entries(sp).sort((a,b)=>b[1]-a[1])[0]||['-',0];
- $('kpis').innerHTML=[['총 채집 개체수',fmt(total)+'개체'],['조사지점',site==='전체'?sites.length+'곳':site],
-  ['확인 종수',Object.keys(sp).length+'종'],['우점종',topSp[0]]]
-  .map(([a,b])=>`<div class="card kpi"><span>${a}</span><b>${b}</b></div>`).join('');
- const mx=Math.max(...mo.slice(1),1),pts=mo.slice(1).map((v,i)=>`${40+i*72},${190-v/mx*160}`).join(' ');
- $('trend').innerHTML=`<svg viewBox="0 0 860 220"><polyline points="${pts}" fill="none" stroke="#0e7a5f" stroke-width="3"/>`+
-  mo.slice(1).map((v,i)=>`<circle cx="${40+i*72}" cy="${190-v/mx*160}" r="4" fill="#0e7a5f"/><text x="${40+i*72}" y="212" text-anchor="middle" font-size="12">${i+1}월</text><text x="${40+i*72}" y="${178-v/mx*160}" text-anchor="middle" font-size="11">${fmt(v)}</text>`).join('')+'</svg>';
- const sm=Math.max(...Object.values(sp),1);
- $('species').innerHTML=Object.entries(sp).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([n,v])=>
-  `<div class="row"><span class="nm">${n}</span><span class="tr"><span class="fl" style="display:block;width:${v/sm*100}%"></span></span><b>${fmt(v)}</b></div>`).join('');
- const bySite={};all.forEach(r=>{(bySite[r.region]=bySite[r.region]||Array(13).fill(0))[r.month]+=r.count});
- const hasAnnual=all.some(r=>r.month===0);
- $('regions').innerHTML='<div style="overflow-x:auto"><table><tr><th>지점</th>'+Array.from({length:12},(_,i)=>`<th>${i+1}월</th>`).join('')+(hasAnnual?'<th>연간합계</th>':'')+'<th>합계</th></tr>'+
-  sites.map(n=>{const m=bySite[n],t=m.reduce((a,b)=>a+b,0);
-   return `<tr${n===site?' style="background:#e8f1ed;font-weight:700"':''}><td>${n}</td>`+m.slice(1).map(v=>`<td>${v?fmt(v):'-'}</td>`).join('')+(hasAnnual?`<td>${m[0]?fmt(m[0]):'-'}</td>`:'')+`<td>${fmt(t)}</td></tr>`}).join('')+'</table></div>'+(hasAnnual?'<p class="tip">연간합계는 월별 자료가 없는 해의 합계로, 월별 추세 그래프에는 포함되지 않습니다.</p>':'');
+function spInfo(name) {
+  return SPECIES_INFO[name] || { ko: '', isOther: false, isPlaceholder: false };
 }
-</script></body></html>
+function isNonSpecies(name) {
+  const info = spInfo(name);
+  return Boolean(info.isOther || info.isPlaceholder);
+}
+function isPlaceholderSpecies(name) {
+  return Boolean(spInfo(name).isPlaceholder);
+}
+function rows() {
+  return (DATA && DATA.datasets[cur] && DATA.datasets[cur].rows) || [];
+}
+
+/*
+ * month=0 중복 합산 방지 로직:
+ * 같은 (year, region)에 월별(month>0) 행과 연간합계(month=0) 행이 동시에 존재하는 경우
+ * 총계/KPI/종별 구성/지도 핀 크기는 월별 행만 사용해 2배 중복 합산을 방지한다.
+ * 월별 행이 없는 (year, region)에서는 month=0 행을 총계에 포함한다(단, 월별 추세 그래프는 항상 제외).
+ */
+function splitEffectiveRows(yearRows) {
+  const hasMonthlyBySite = new Set();
+  for (const r of yearRows) {
+    if (r.month > 0) hasMonthlyBySite.add(r.region);
+  }
+  const effective = [];
+  let hasAnnualCol = false;
+  let hasOverlappingAnnual = false;
+  for (const r of yearRows) {
+    if (r.month === 0) {
+      hasAnnualCol = true;
+      if (hasMonthlyBySite.has(r.region)) {
+        hasOverlappingAnnual = true;
+        continue;
+      }
+    }
+    effective.push(r);
+  }
+  return { effective, hasAnnualCol, hasOverlappingAnnual, hasMonthlyBySite };
+}
+
+function getColors(cat) {
+  if (cat === 'tick') return { main: '#9a4e12', fill: 'rgba(154,78,18,.14)', stroke: '#9a4e12', dim: '#d2b499', dimFill: '#f1e4d6' };
+  if (cat === 'mite') return { main: '#344a8e', fill: 'rgba(52,74,142,.13)', stroke: '#344a8e', dim: '#a6b2d4', dimFill: '#e1e6f4' };
+  return { main: '#0b6e56', fill: 'rgba(11,110,86,.13)', stroke: '#0b6e56', dim: '#8fb3a5', dimFill: '#cfe1da' };
+}
+
+function init() {
+  fetch('data.json')
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(d => {
+      if (!d || !d.datasets) throw new Error('데이터 형식이 올바르지 않습니다.');
+      DATA = d;
+      const keys = Object.keys(d.datasets);
+      if (!keys.includes(cur)) cur = keys[0];
+
+      $('gen').innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
+        '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>' +
+        '<line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
+        '자료 기준일 ' + esc(d.generated_at || '-');
+
+      $('tabs').innerHTML = keys.map(k => {
+        const ds = d.datasets[k];
+        const m = getMeta(k);
+        return `<button type="button" class="tab-btn" data-k="${esc(k)}" data-cat="${m.cat}" aria-pressed="false">` +
+               `<span class="tab-dot" aria-hidden="true"></span>${esc(ds.label)}</button>`;
+      }).join('');
+
+      document.querySelectorAll('#tabs button').forEach(b => {
+        b.onclick = () => {
+          if (cur === b.dataset.k) return;
+          cur = b.dataset.k;
+          site = '전체';
+          showAllSpecies = false;
+          initYears();
+          render();
+        };
+      });
+
+      $('yr-prev').onclick = () => stepYear(1);  // select options descending: index+1 is older
+      $('yr-next').onclick = () => stepYear(-1); // index-1 is newer
+      $('map-reset-btn').onclick = () => { site = '전체'; render(); };
+      $('glossary-btn').onclick = () => {
+        const el = $('sp-glossary');
+        const open = el.hidden;
+        el.hidden = !open;
+        $('glossary-btn').setAttribute('aria-expanded', String(open));
+      };
+      document.querySelectorAll('[data-ctype]').forEach(b => {
+        b.onclick = () => {
+          chartType = b.dataset.ctype;
+          document.querySelectorAll('[data-ctype]').forEach(x => {
+            const on = x.dataset.ctype === chartType;
+            x.classList.toggle('on', on);
+            x.setAttribute('aria-pressed', String(on));
+          });
+          render();
+        };
+      });
+      $('show-yoy').onchange = e => { showYoY = e.target.checked; render(); };
+      document.querySelectorAll('[data-sort]').forEach(b => {
+        b.onclick = () => {
+          tableSort = b.dataset.sort;
+          document.querySelectorAll('[data-sort]').forEach(x => {
+            const on = x.dataset.sort === tableSort;
+            x.classList.toggle('on', on);
+            x.setAttribute('aria-pressed', String(on));
+          });
+          render();
+        };
+      });
+
+      $('app-state').hidden = true;
+      $('dashboard').hidden = false;
+      initYears();
+      render();
+    })
+    .catch(err => {
+      $('app-state').className = 'err-box';
+      $('app-state').innerHTML =
+        '<strong>자료를 불러오지 못했습니다.</strong><br>' +
+        '잠시 후 페이지를 새로고침해 주세요. (오류: ' + esc(err.message) + ')';
+    });
+}
+
+function getYears() {
+  return [...new Set(rows().map(r => r.year))].sort((a, b) => b - a);
+}
+function initYears() {
+  const ys = getYears();
+  const sel = $('year');
+  sel.innerHTML = ys.map(y => `<option value="${y}">${y}년</option>`).join('');
+  sel.onchange = () => { render(); };
+}
+function stepYear(deltaIdx) {
+  const sel = $('year');
+  const next = sel.selectedIndex + deltaIdx;
+  if (next >= 0 && next < sel.options.length) {
+    sel.selectedIndex = next;
+    render();
+  }
+}
+
+function drawMap(sites, siteTot, allTotal, cat) {
+  const mapEl = $('map');
+  const overlapNote = $('map-overlap-note');
+  if (typeof L === 'undefined') {
+    mapEl.innerHTML = '<div class="map-fallback">지도 라이브러리를 불러오지 못했습니다.<br>지점 버튼과 아래 표에서 모든 현황을 확인할 수 있습니다.</div>';
+    overlapNote.hidden = true;
+    return;
+  }
+
+  if (!map) {
+    map = L.map('map', { scrollWheelZoom: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+  }
+  if (layer) layer.remove();
+  layer = L.layerGroup().addTo(map);
+
+  const clr = getColors(cat);
+  const DC = DATA.datasets[cur].coords || {};
+  const mx = Math.max(...sites.map(n => siteTot[n]), 1);
+  const groups = new Map();
+  const missingCoordSites = [];
+
+  for (const n of sites) {
+    const c = DC[n] || COORDS[n];
+    if (!c) { missingCoordSites.push(n); continue; }
+    const key = c[0].toFixed(6) + ',' + c[1].toFixed(6);
+    if (!groups.has(key)) groups.set(key, { coord: c, names: [] });
+    groups.get(key).names.push(n);
+  }
+
+  const pts = [];
+  const overlapDescs = [];
+
+  groups.forEach(({ coord, names }) => {
+    pts.push(coord);
+    const groupTot = names.reduce((s, n) => s + (siteTot[n] || 0), 0);
+    const groupMax = Math.max(...names.map(n => siteTot[n] || 0));
+    const sel = site === '전체' || names.includes(site);
+    const isZero = groupTot === 0;
+    const radius = isZero ? 9 : (9 + 19 * Math.sqrt(groupMax / mx));
+
+    const marker = L.circleMarker(coord, {
+      radius,
+      color: isZero ? '#6b7280' : (sel ? clr.stroke : clr.dim),
+      fillColor: isZero ? '#f3f4f6' : (sel ? clr.main : clr.dimFill),
+      fillOpacity: isZero ? 0.75 : (sel ? 0.76 : 0.4),
+      weight: sel ? 2.5 : 1.8,
+      dashArray: isZero ? '4 3' : null
+    });
+
+    if (names.length === 1) {
+      const n = names[0];
+      const v = siteTot[n] || 0;
+      marker.bindTooltip(
+        `<strong>${esc(n)}</strong><br>${fmt(v)}개체` + (allTotal > 0 ? ` (${fmtPct(v, allTotal)})` : ''),
+        { direction: 'top', offset: [0, -6] }
+      );
+      marker.on('click', () => { site = n; render(); });
+    } else {
+      overlapDescs.push(names.join(', '));
+      const tipHtml = `<strong>같은 좌표 ${names.length}곳</strong><br>` +
+        names.map(n => `${esc(n)}: ${fmt(siteTot[n] || 0)}개체`).join('<br>') +
+        '<br><span style="font-size:11px;opacity:.85">눌러서 지점 선택</span>';
+      marker.bindTooltip(tipHtml, { direction: 'top', offset: [0, -6] });
+
+      const popupDiv = document.createElement('div');
+      popupDiv.className = 'popup-list';
+      popupDiv.innerHTML = `<div class="popup-list-title">이 위치의 지점 ${names.length}곳</div>` +
+        names.map(n => `<button type="button" class="popup-site-btn${site === n ? ' on' : ''}" data-ps="${esc(n)}">` +
+          `<span>${esc(n)}</span><span>${fmt(siteTot[n] || 0)}</span></button>`).join('');
+      popupDiv.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          site = btn.dataset.ps;
+          map.closePopup();
+          render();
+        };
+      });
+      marker.bindPopup(popupDiv);
+
+      const badge = L.marker(coord, {
+        interactive: false,
+        icon: L.divIcon({
+          className: 'multi-badge-icon',
+          html: `<div class="multi-badge">${names.length}</div>`,
+          iconSize: [20, 20],
+          iconAnchor: [-radius * 0.45, radius * 0.9]
+        })
+      });
+      badge.addTo(layer);
+    }
+
+    marker.addTo(layer);
+  });
+
+  if (pts.length === 1) {
+    map.setView(pts[0], 11);
+  } else if (pts.length > 1) {
+    map.fitBounds(pts, { padding: [34, 34], maxZoom: 12 });
+  }
+  setTimeout(() => map.invalidateSize(), 60);
+
+  const notes = [];
+  if (overlapDescs.length) {
+    notes.push('동일 좌표로 등록된 지점이 있어 핀을 묶어 표시했습니다: ' + overlapDescs.map(d => `[${d}]`).join(' · ') + ' — 핀을 누르면 지점을 고를 수 있습니다.');
+  }
+  if (missingCoordSites.length) {
+    notes.push('좌표 정보가 없어 지도에 표시되지 않은 지점: ' + missingCoordSites.join(', '));
+  }
+  if (notes.length) {
+    overlapNote.textContent = notes.join(' / ');
+    overlapNote.hidden = false;
+  } else {
+    overlapNote.hidden = true;
+  }
+}
+
+function niceMax(v) {
+  if (v <= 0) return 10;
+  const exp = Math.pow(10, Math.floor(Math.log10(v)));
+  const frac = v / exp;
+  if (frac <= 1) return exp;
+  if (frac <= 2) return 2 * exp;
+  if (frac <= 2.5) return 2.5 * exp;
+  if (frac <= 5) return 5 * exp;
+  return 10 * exp;
+}
+
+function renderTrend(mo, moHasRow, prevMo, prevMoHasRow, hasPrevYear, y, prevY, cat) {
+  const container = $('trend');
+  const legendEl = $('trend-legend');
+  const clr = getColors(cat);
+
+  const observedMonths = [];
+  for (let m = 1; m <= 12; m++) if (moHasRow[m]) observedMonths.push(m);
+  const sumMonthly = mo.slice(1).reduce((a, b) => a + b, 0);
+
+  if (!observedMonths.length) {
+    container.innerHTML = `<div class="empty-box">${y}년${site !== '전체' ? ' · ' + esc(site) : ''}의 월별 채집 자료가 없습니다.<br>연간합계만 수록된 경우 아래 표에서 확인하세요.</div>`;
+    legendEl.innerHTML = '';
+    $('trend-sub').textContent = '월별 자료 없음';
+    return { peakMonth: 0, peakVal: 0, sumMonthly: 0 };
+  }
+
+  let peakMonth = 0, peakVal = 0;
+  for (let m = 1; m <= 12; m++) {
+    if (moHasRow[m] && mo[m] > peakVal) { peakVal = mo[m]; peakMonth = m; }
+  }
+
+  const usePrev = showYoY && hasPrevYear && prevMoHasRow.slice(1).some(Boolean);
+  $('yoy-toggle-wrap').style.opacity = hasPrevYear ? '1' : '0.45';
+  $('show-yoy').disabled = !hasPrevYear;
+
+  const yMaxRaw = Math.max(
+    ...mo.slice(1),
+    ...(usePrev ? prevMo.slice(1) : [0]),
+    1
+  );
+  const yMax = niceMax(yMaxRaw);
+
+  const W = 680, H = 260;
+  const padL = 56, padR = 20, padT = 26, padB = 38;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const xStep = plotW / 12;
+  const xAt = m => padL + (m - 0.5) * xStep;
+  const yAt = v => padT + plotH - (v / yMax) * plotH;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${y}년 월별 채집 개체수 그래프">`;
+  svg += `<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">` +
+         `<stop offset="0%" stop-color="${clr.main}" stop-opacity="0.26"/>` +
+         `<stop offset="100%" stop-color="${clr.main}" stop-opacity="0.02"/>` +
+         `</linearGradient></defs>`;
+
+  // Grid lines & Y ticks (4 steps)
+  for (let i = 0; i <= 4; i++) {
+    const val = yMax * i / 4;
+    const yy = yAt(val);
+    svg += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="${i === 0 ? '#a8bfb4' : '#e1ece6'}" stroke-width="1"/>`;
+    svg += `<text x="${padL - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="#4a6359">${fmt(Math.round(val))}</text>`;
+  }
+
+  // X ticks
+  for (let m = 1; m <= 12; m++) {
+    const xx = xAt(m);
+    svg += `<text x="${xx.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="12" font-weight="${m === peakMonth && peakVal > 0 ? '800' : '500'}" fill="${moHasRow[m] ? (m === peakMonth && peakVal > 0 ? clr.main : '#1f3b31') : '#9aa9a2'}">${m}월</text>`;
+  }
+
+  // Previous year dashed line
+  if (usePrev) {
+    let seg = [];
+    const segs = [];
+    for (let m = 1; m <= 12; m++) {
+      if (prevMoHasRow[m]) seg.push(`${xAt(m).toFixed(1)},${yAt(prevMo[m]).toFixed(1)}`);
+      else if (seg.length) { segs.push(seg); seg = []; }
+    }
+    if (seg.length) segs.push(seg);
+    segs.forEach(s => {
+      if (s.length > 1) {
+        svg += `<polyline points="${s.join(' ')}" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>`;
+      } else {
+        const [cx, cy] = s[0].split(',');
+        svg += `<circle cx="${cx}" cy="${cy}" r="3" fill="#6b7280"/>`;
+      }
+    });
+  }
+
+  if (chartType === 'bar') {
+    for (let m = 1; m <= 12; m++) {
+      if (!moHasRow[m]) continue;
+      const bw = Math.min(28, xStep * 0.62);
+      const bx = xAt(m) - bw / 2;
+      const by = yAt(mo[m]);
+      const bh = Math.max(mo[m] > 0 ? 2 : 0, padT + plotH - by);
+      svg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="5" fill="${m === peakMonth && peakVal > 0 ? clr.main : clr.main}" fill-opacity="${m === peakMonth && peakVal > 0 ? '1' : '0.78'}"/>`;
+      if (m === peakMonth && peakVal > 0) {
+        svg += `<text x="${xAt(m).toFixed(1)}" y="${Math.max(13, by - 7).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${clr.main}">${fmt(mo[m])}</text>`;
+      }
+    }
+  } else {
+    // Line + Area across consecutive observed months
+    let seg = [];
+    const segs = [];
+    for (let m = 1; m <= 12; m++) {
+      if (moHasRow[m]) seg.push({ m, x: xAt(m), y: yAt(mo[m]), v: mo[m] });
+      else if (seg.length) { segs.push(seg); seg = []; }
+    }
+    if (seg.length) segs.push(seg);
+    segs.forEach(s => {
+      if (s.length > 1) {
+        const linePts = s.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const areaPts = `${s[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ${linePts} ${s[s.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)}`;
+        svg += `<polygon points="${areaPts}" fill="url(#areaGrad)"/>`;
+        svg += `<polyline points="${linePts}" fill="none" stroke="${clr.main}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+      }
+      s.forEach(p => {
+        const isPeak = p.m === peakMonth && peakVal > 0;
+        svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isPeak ? 6 : 4}" fill="${isPeak ? clr.main : '#fff'}" stroke="${clr.main}" stroke-width="${isPeak ? 2.5 : 2.5}"/>`;
+        if (isPeak) {
+          svg += `<text x="${p.x.toFixed(1)}" y="${Math.max(13, p.y - 11).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${clr.main}">최고 ${fmt(p.v)}</text>`;
+        }
+      });
+    });
+  }
+
+  // Interactive hover targets for every month
+  for (let m = 1; m <= 12; m++) {
+    const x0 = padL + (m - 1) * xStep;
+    svg += `<g class="chart-hit" data-m="${m}" tabindex="0" role="button" aria-label="${m}월: ${moHasRow[m] ? fmt(mo[m]) + '개체' : '자료 없음'}">` +
+           `<rect class="hit-bar" x="${x0.toFixed(1)}" y="${padT}" width="${xStep.toFixed(1)}" height="${plotH}" fill="transparent"/>` +
+           `</g>`;
+  }
+
+  svg += `</svg><div class="chart-tooltip" id="chart-tip" role="tooltip"></div>`;
+  container.innerHTML = svg;
+
+  // Bind tooltip
+  const tip = $('chart-tip');
+  const svgEl = container.querySelector('svg');
+  function showTip(m) {
+    const rect = svgEl.getBoundingClientRect();
+    const px = (xAt(m) / W) * rect.width;
+    const py = moHasRow[m] ? (yAt(mo[m]) / H) * rect.height : rect.height * 0.48;
+    let html = `<strong>${y}년 ${m}월</strong><br>`;
+    if (moHasRow[m]) {
+      html += `${fmt(mo[m])}개체` + (sumMonthly > 0 ? ` (${fmtPct(mo[m], sumMonthly)})` : '');
+    } else {
+      html += '자료 없음(미조사)';
+    }
+    if (usePrev) {
+      html += `<br><span style="color:#d1d5db">${prevY}년: ${prevMoHasRow[m] ? fmt(prevMo[m]) + '개체' : '자료 없음'}</span>`;
+    }
+    tip.innerHTML = html;
+    tip.style.left = Math.min(Math.max(px, 68), rect.width - 68) + 'px';
+    tip.style.top = Math.max(py, 36) + 'px';
+    tip.classList.add('show');
+  }
+  function hideTip() { tip.classList.remove('show'); }
+  container.querySelectorAll('.chart-hit').forEach(g => {
+    const m = +g.dataset.m;
+    g.onmouseenter = () => showTip(m);
+    g.onmouseleave = hideTip;
+    g.onfocus = () => showTip(m);
+    g.onblur = hideTip;
+    g.onclick = () => showTip(m);
+  });
+
+  $('trend-sub').textContent = `조사 월 ${observedMonths[0]}~${observedMonths[observedMonths.length - 1]}월 (미조사 월은 선으로 잇지 않고 빈칸 처리)`;
+  legendEl.innerHTML =
+    `<span><span class="cl-line" style="background:${clr.main}"></span>${y}년 채집 개체수</span>` +
+    (usePrev ? `<span><span class="cl-dash"></span>${prevY}년 같은 조건</span>` : '') +
+    `<span>· 마우스를 올리거나 누르면 월별 수치가 표시됩니다</span>`;
+
+  return { peakMonth, peakVal, sumMonthly };
+}
+
+function render() {
+  const ds = DATA.datasets[cur];
+  const meta = getMeta(cur);
+  const y = +$('year').value;
+  const ys = getYears();
+  const yIdx = ys.indexOf(y);
+  $('yr-prev').disabled = yIdx >= ys.length - 1;
+  $('yr-next').disabled = yIdx <= 0;
+
+  // Tabs state
+  document.querySelectorAll('#tabs button').forEach(b => {
+    const on = b.dataset.k === cur;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+
+  // Program banner
+  $('prog-cat').textContent = meta.catLabel;
+  $('prog-cat').className = 'prog-cat ' + (meta.cat === 'tick' ? 'tick' : meta.cat === 'mite' ? 'mite' : '');
+  $('prog-title').textContent = `${ds.label} · ${y}년`;
+  $('prog-desc').textContent = meta.desc;
+
+  // Highlight relevant prevention card
+  const pm = $('prev-mosquito'), pt = $('prev-tick');
+  pm.classList.toggle('active', meta.cat === 'mosquito');
+  pm.querySelector('.prev-tag').hidden = meta.cat !== 'mosquito';
+  pt.classList.toggle('active', meta.cat === 'tick' || meta.cat === 'mite');
+  pt.classList.toggle('mite', meta.cat === 'mite');
+  pt.querySelector('.prev-tag').hidden = !(meta.cat === 'tick' || meta.cat === 'mite');
+
+  // Filter current year & deduplicate month=0 overlap
+  const rawAll = rows().filter(r => r.year === y);
+  const { effective: effAll, hasAnnualCol, hasOverlappingAnnual, hasMonthlyBySite } = splitEffectiveRows(rawAll);
+
+  const siteTot = {};
+  const siteSet = new Set(rawAll.map(r => r.region));
+  siteSet.forEach(s => { siteTot[s] = 0; });
+  effAll.forEach(r => { siteTot[r.region] = (siteTot[r.region] || 0) + r.count; });
+  const sites = Object.keys(siteTot).sort((a, b) => siteTot[b] - siteTot[a] || a.localeCompare(b, 'ko'));
+  const allTotal = effAll.reduce((s, r) => s + r.count, 0);
+
+  if (site !== '전체' && !sites.includes(site)) site = '전체';
+
+  // Site buttons (strictly scoped to current dataset + year)
+  $('sites-label').textContent = `2. 채집지점 선택 (${ds.label} · ${sites.length}곳)`;
+  $('sites').innerHTML = ['전체', ...sites].map(n => {
+    const val = n === '전체' ? allTotal : siteTot[n];
+    const isZero = n !== '전체' && val === 0;
+    const label = n === '전체' ? '전체 지점' : n;
+    return `<button type="button" class="site-btn${n === site ? ' on' : ''}${isZero ? ' is-zero' : ''}" data-s="${esc(n)}" aria-pressed="${n === site}">` +
+           `${esc(label)}<span class="cnt-pill">${fmt(val)}</span></button>`;
+  }).join('');
+  document.querySelectorAll('#sites button').forEach(b => {
+    b.onclick = () => { site = b.dataset.s; render(); };
+  });
+
+  $('map-reset-btn').hidden = site === '전체';
+
+  // Filtered effective rows for selected site
+  const rawSel = site === '전체' ? rawAll : rawAll.filter(r => r.region === site);
+  const effSel = site === '전체' ? effAll : effAll.filter(r => r.region === site);
+
+  const total = effSel.reduce((s, r) => s + r.count, 0);
+  const sp = {};
+  const mo = Array(13).fill(0);
+  const moHasRow = Array(13).fill(false);
+
+  effSel.forEach(r => {
+    if (r.count > 0) sp[r.species] = (sp[r.species] || 0) + r.count;
+    if (r.month > 0) {
+      mo[r.month] += r.count;
+      moHasRow[r.month] = true;
+    }
+  });
+  // Keep record of zero-count months even if species count is 0
+  rawSel.forEach(r => {
+    if (r.month > 0) moHasRow[r.month] = true;
+  });
+
+  // Previous year comparison (same dataset, same site if exists)
+  const prevY = y - 1;
+  const rawPrevAll = rows().filter(r => r.year === prevY);
+  const { effective: effPrevAll } = splitEffectiveRows(rawPrevAll);
+  const rawPrevSel = site === '전체' ? rawPrevAll : rawPrevAll.filter(r => r.region === site);
+  const effPrevSel = site === '전체' ? effPrevAll : effPrevAll.filter(r => r.region === site);
+  const hasPrevYear = rawPrevSel.length > 0;
+  const prevTotal = effPrevSel.reduce((s, r) => s + r.count, 0);
+  const prevMo = Array(13).fill(0);
+  const prevMoHasRow = Array(13).fill(false);
+  effPrevSel.forEach(r => {
+    if (r.month > 0) { prevMo[r.month] += r.count; prevMoHasRow[r.month] = true; }
+  });
+  rawPrevSel.forEach(r => { if (r.month > 0) prevMoHasRow[r.month] = true; });
+
+  const prevSiteCount = new Set(rawPrevAll.map(r => r.region)).size;
+  const curMonthCnt = moHasRow.slice(1).filter(Boolean).length;
+  const prevMonthCnt = prevMoHasRow.slice(1).filter(Boolean).length;
+
+  // Species ranking (positive counts only)
+  const spEntries = Object.entries(sp).sort((a, b) => b[1] - a[1]);
+  const identifiedEntries = spEntries.filter(([n]) => !isNonSpecies(n));
+  const otherEntries = spEntries.filter(([n]) => isNonSpecies(n));
+  const otherSum = otherEntries.reduce((s, [, v]) => s + v, 0);
+  const topSp = identifiedEntries[0] || spEntries[0] || null;
+
+  // YoY badge HTML
+  let yoyHtml = '';
+  if (!hasPrevYear) {
+    yoyHtml = `<span class="yoy na">${prevY}년 자료 없음</span>`;
+  } else if (prevTotal === 0) {
+    yoyHtml = total === 0
+      ? `<span class="yoy flat">전년과 동일 (0개체)</span>`
+      : `<span class="yoy na">전년 0개체 (증감률 산출 불가)</span>`;
+  } else {
+    const diff = total - prevTotal;
+    const pct = Math.abs(diff / prevTotal * 100).toFixed(1);
+    if (diff > 0) yoyHtml = `<span class="yoy up">▲ 전년 대비 ${pct}% (+${fmt(diff)})</span>`;
+    else if (diff < 0) yoyHtml = `<span class="yoy down">▼ 전년 대비 ${pct}% (${fmt(diff)})</span>`;
+    else yoyHtml = `<span class="yoy flat">전년과 동일 (${fmt(prevTotal)})</span>`;
+  }
+  const yoyCaveats = [];
+  if (hasPrevYear && site === '전체' && prevSiteCount !== sites.length) {
+    yoyCaveats.push(`조사지점 수 상이 (${prevSiteCount}곳→${sites.length}곳)`);
+  }
+  if (hasPrevYear && curMonthCnt > 0 && prevMonthCnt > 0 && curMonthCnt !== prevMonthCnt) {
+    yoyCaveats.push(`조사 월 수 상이 (${prevMonthCnt}개월→${curMonthCnt}개월)`);
+  }
+  if (yoyCaveats.length) {
+    yoyHtml += `<span class="yoy-note">※ ${yoyCaveats.join(' · ')}</span>`;
+  }
+
+  // Top species KPI formatting
+  let topTitle = '채집 기록 없음', topSub = '해당 조건에 채집 개체가 없습니다.';
+  if (topSp) {
+    const info = spInfo(topSp[0]);
+    topTitle = info.ko || topSp[0];
+    topSub = `${info.ko ? `<em>${esc(topSp[0])}</em> · ` : ''}${fmt(topSp[1])}개체 (${fmtPct(topSp[1], total)})`;
+  }
+
+  const spNote = otherSum > 0
+    ? `미동정·기타 ${fmt(otherSum)}개체 별도 (${fmtPct(otherSum, total)})`
+    : (identifiedEntries.length ? '확인된 개체 종 기준' : '채집 개체 없음');
+
+  // KPIs
+  $('kpis').innerHTML = `
+    <div class="card kpi">
+      <span class="kpi-label">총 채집 개체수</span>
+      <div class="kpi-val">${fmt(total)}<span class="unit">개체</span></div>
+      ${yoyHtml}
+    </div>
+    <div class="card kpi">
+      <span class="kpi-label">조사지점</span>
+      <div class="kpi-val">${site === '전체' ? `${sites.length}<span class="unit">곳</span>` : esc(site)}</div>
+      <div class="kpi-sub">${site === '전체' ? `${ds.label} 사업 전체` : `전체 ${sites.length}곳 중 선택 · <button type="button" class="link-reset" id="kpi-reset-site">전체 보기</button>`}</div>
+    </div>
+    <div class="card kpi">
+      <span class="kpi-label">확인 종수</span>
+      <div class="kpi-val">${identifiedEntries.length}<span class="unit">종</span></div>
+      <div class="kpi-sub">${esc(spNote)}</div>
+    </div>
+    <div class="card kpi">
+      <span class="kpi-label">우점종 <span style="font-weight:500">(최다 채집)</span></span>
+      <div class="kpi-val" style="font-size:clamp(17px,2vw,21px)">${esc(topTitle)}</div>
+      <div class="kpi-sub">${topSub}</div>
+    </div>
+  `;
+  const kpiReset = $('kpi-reset-site');
+  if (kpiReset) kpiReset.onclick = () => { site = '전체'; render(); };
+
+  // Map & Trend
+  drawMap(sites, siteTot, allTotal, meta.cat);
+  const { peakMonth, peakVal } = renderTrend(mo, moHasRow, prevMo, prevMoHasRow, hasPrevYear, y, prevY, meta.cat);
+
+  // One-line citizen summary
+  const strip = $('summary-strip');
+  strip.className = 'summary-strip ' + (meta.cat === 'tick' ? 'tick' : meta.cat === 'mite' ? 'mite' : '');
+  const scopeTxt = site === '전체' ? `전체 ${sites.length}개 지점` : `${esc(site)} 지점`;
+  if (total === 0) {
+    strip.innerHTML = `<strong>${y}년 ${esc(ds.label)}</strong>(${scopeTxt})에서는 채집된 개체가 <strong>0개체</strong>로 기록되어 있습니다.`;
+  } else {
+    const peakTxt = peakMonth > 0 ? ` <strong>${peakMonth}월</strong>에 가장 많이 채집되었으며(${fmt(peakVal)}개체),` : '';
+    const domTxt = topSp
+      ? ` ${identifiedEntries.length && otherSum > 0 ? '확인된 종 중 가장 많은 종은' : '가장 많은 종은'} <strong>${esc(spInfo(topSp[0]).ko || topSp[0])}</strong>(${fmtPct(topSp[1], total)})입니다.`
+      : '';
+    strip.innerHTML = `<strong>${y}년 ${esc(ds.label)}</strong>(${scopeTxt}) 누적 채집량은 총 <strong>${fmt(total)}개체</strong>입니다.${peakTxt}${domTxt}`;
+  }
+
+  // Species breakdown
+  const calloutEl = $('sp-callout');
+  if (meta.keySpecies.length && total > 0) {
+    const kSum = meta.keySpecies.reduce((s, k) => s + (sp[k] || 0), 0);
+    calloutEl.innerHTML = `<div class="sp-callout">` +
+      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>` +
+      `<span><strong>${esc(meta.keyTitle)}</strong>: <strong>${fmt(kSum)}개체</strong> (${fmtPct(kSum, total)}) · <em>일반 생태 분류 기준이며 병원체 양성 여부가 아닙니다</em></span>` +
+      `</div>`;
+  } else {
+    calloutEl.innerHTML = '';
+  }
+
+  if (!spEntries.length) {
+    $('species').innerHTML = `<div class="empty-box">${y}년${site !== '전체' ? ' · ' + esc(site) : ''}에서 채집된 개체가 없어 종별 구성을 표시하지 않습니다.</div>`;
+  } else {
+    const limit = showAllSpecies ? spEntries.length : 10;
+    const shown = spEntries.slice(0, limit);
+    const sm = Math.max(...spEntries.map(([, v]) => v), 1);
+    const barCls = meta.cat === 'tick' ? 'tick' : meta.cat === 'mite' ? 'mite' : '';
+    $('species').innerHTML =
+      `<div class="sp-list">` +
+      shown.map(([n, v]) => {
+        const info = spInfo(n);
+        const ko = info.ko || n;
+        const showSci = Boolean(info.ko) && !info.isOther && !info.isGroup;
+        const tagHtml = info.tag ? `<span class="vtag ${info.cls}">${esc(info.tag)}</span>` : '';
+        const pctW = Math.max(v / sm * 100, 1.2);
+        return `<div class="sp-row">` +
+          `<div class="sp-name">` +
+            `<div class="sp-ko">${esc(ko)}${tagHtml}</div>` +
+            (showSci ? `<span class="sp-sci">${esc(n)}</span>` : '') +
+          `</div>` +
+          `<div class="sp-track" aria-hidden="true"><div class="sp-fill ${info.isOther ? 'other' : barCls}" style="width:${pctW.toFixed(1)}%"></div></div>` +
+          `<div class="sp-stat"><b>${fmt(v)}</b><span>(${fmtPct(v, total)})</span></div>` +
+        `</div>`;
+      }).join('') +
+      `</div>` +
+      (spEntries.length > 10
+        ? `<div class="sp-more-wrap"><span class="card-sub">총 ${spEntries.length}개 항목 중 ${shown.length}개 표시</span>` +
+          `<button type="button" class="btn-sm" id="sp-toggle-btn">${showAllSpecies ? '상위 10개만 보기' : `전체 ${spEntries.length}개 항목 보기`}</button></div>`
+        : '');
+    const spToggle = $('sp-toggle-btn');
+    if (spToggle) spToggle.onclick = () => { showAllSpecies = !showAllSpecies; render(); };
+  }
+
+  // Table (monthly + optional annual column + effective total + tfoot totals)
+  const bySite = {};
+  const bySiteHas = {};
+  sites.forEach(n => {
+    bySite[n] = Array(13).fill(0);
+    bySiteHas[n] = Array(13).fill(false);
+  });
+  rawAll.forEach(r => {
+    bySite[r.region][r.month] += r.count;
+    bySiteHas[r.region][r.month] = true;
+  });
+
+  const sortedSites = tableSort === 'name'
+    ? [...sites].sort((a, b) => a.localeCompare(b, 'ko'))
+    : [...sites];
+
+  // Max cell value for gentle heatmap shading
+  let maxCell = 0;
+  sortedSites.forEach(n => {
+    for (let m = 1; m <= 12; m++) if (bySite[n][m] > maxCell) maxCell = bySite[n][m];
+  });
+  const heatRgb = meta.cat === 'tick' ? '154,78,18' : (meta.cat === 'mite' ? '52,74,142' : '11,110,86');
+
+  const footM = Array(13).fill(0);
+  const footHas = Array(13).fill(false);
+  let footEffTotal = 0;
+  sortedSites.forEach(n => {
+    footEffTotal += siteTot[n];
+    for (let m = 0; m <= 12; m++) {
+      if (bySiteHas[n][m]) { footM[m] += bySite[n][m]; footHas[m] = true; }
+    }
+  });
+
+  let tblHtml = `<div class="tbl-wrap"><table><thead><tr><th>지점</th>` +
+    Array.from({ length: 12 }, (_, i) => `<th>${i + 1}월</th>`).join('') +
+    (hasAnnualCol ? `<th class="col-annual">연간합계</th>` : '') +
+    `<th class="col-total">합계</th></tr></thead><tbody>`;
+
+  sortedSites.forEach(n => {
+    const mArr = bySite[n];
+    const hArr = bySiteHas[n];
+    const t = siteTot[n];
+    const selCls = n === site ? ' sel' : '';
+    tblHtml += `<tr class="clickable${selCls}" data-rs="${esc(n)}" tabindex="0" aria-label="${esc(n)} 지점 선택 (합계 ${fmt(t)}개체)">`;
+    tblHtml += `<td>${esc(n)}</td>`;
+    for (let m = 1; m <= 12; m++) {
+      if (!hArr[m]) {
+        tblHtml += `<td class="empty">-</td>`;
+      } else if (mArr[m] === 0) {
+        tblHtml += `<td class="zero">0</td>`;
+      } else {
+        const alpha = maxCell > 0 ? Math.min(0.28, 0.04 + 0.24 * Math.sqrt(mArr[m] / maxCell)) : 0;
+        tblHtml += `<td style="background:rgba(${heatRgb},${alpha.toFixed(3)})">${fmt(mArr[m])}</td>`;
+      }
+    }
+    if (hasAnnualCol) {
+      tblHtml += `<td class="col-annual">${hArr[0] ? fmt(mArr[0]) : '-'}</td>`;
+    }
+    tblHtml += `<td class="col-total">${fmt(t)}</td></tr>`;
+  });
+
+  tblHtml += `</tbody><tfoot><tr><td>전체 합계 (${sortedSites.length}곳)</td>`;
+  for (let m = 1; m <= 12; m++) {
+    tblHtml += `<td>${footHas[m] ? fmt(footM[m]) : '-'}</td>`;
+  }
+  if (hasAnnualCol) {
+    tblHtml += `<td class="col-annual">${footHas[0] ? fmt(footM[0]) : '-'}</td>`;
+  }
+  tblHtml += `<td class="col-total">${fmt(footEffTotal)}</td></tr></tfoot></table></div>`;
+
+  if (hasAnnualCol) {
+    tblHtml += hasOverlappingAnnual
+      ? `<p class="tbl-note warn">※ <strong>연간합계 열 안내</strong>: 이 연도에는 별도 수록된 연간합계(월 구분 없음) 자료가 월별 자료와 함께 있습니다. 중복 합산을 막기 위해 상단 지표·종별 구성·지도·표의 <strong>합계</strong> 열은 월별 자료 기준으로 계산했으며, 연간합계는 월별 추세 그래프에도 포함되지 않습니다.</p>`
+      : `<p class="tbl-note">※ 연간합계는 월별 자료가 없는 해의 합계로, 월별 추세 그래프에는 포함되지 않습니다.</p>`;
+  }
+  tblHtml += `<p class="tbl-note">※ 표기 구분: <strong>0</strong> = 조사가 진행되었으나 채집 개체가 0마리 · <strong>-</strong> = 해당 월 조사 기록 없음` +
+    (site !== '전체' ? ` · <button type="button" class="link-reset" id="tbl-reset-site">선택 해제(전체 보기)</button>` : '') + `</p>`;
+
+  $('regions').innerHTML = tblHtml;
+  $('regions').querySelectorAll('tbody tr').forEach(tr => {
+    const pick = () => { site = tr.dataset.rs; render(); };
+    tr.onclick = pick;
+    tr.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+    };
+  });
+  const tblReset = $('tbl-reset-site');
+  if (tblReset) tblReset.onclick = () => { site = '전체'; render(); };
+}
+
+init();
+</script>
+</body>
+</html>
